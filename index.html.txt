@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>دکانا تایرا | سیستەمێ ڕێڤەبرنا تایران و قەرزان ($)</title>
+<style>
+  :root{
+    --bg:#FAF6F0;--card:#FFFFFF;--sand:#F3ECE2;--border:#E6DDD0;
+    --text:#2C1E14;--muted:#78685C;--sidebar:#2C1E14;--accent:#6B4423;
+    --brown:#6B4423;--caramel:#8C5A32;--olive:#556B47;--red:#B5423B;
+    --blue:#3B6E8C;--orange:#C86428;--teal:#2A7B76;--purple:#6E4B8A;
+    --amber:#D97706;--radius:14px;--shadow:0 3px 14px -3px rgba(44,30,20,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:Tahoma,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+  button,input,select,textarea{font-family:inherit;color:inherit}
+  button{cursor:pointer;border:none;background:none;transition:transform .12s,opacity .15s,background .15s}
+  button:active{transform:scale(.97)}
+  img{display:block;max-width:100%}
+  .hidden{display:none!important}
+  .ltr{direction:ltr;unicode-bidi:embed}
+
+  /* Layout */
+  .shell{display:flex;min-height:100vh}
+  .sidebar{
+    width:262px;background:var(--sidebar);color:#F7EFE7;
+    position:fixed;top:0;right:0;bottom:0;z-index:60;
+    display:flex;flex-direction:column;
+    transform:translateX(100%);transition:transform .22s ease;
+    box-shadow:-6px 0 24px rgba(0,0,0,.28);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .backdrop{position:fixed;inset:0;background:rgba(28,16,8,.54);z-index:55}
+  .main-col{flex:1;display:flex;flex-direction:column;min-width:0}
+  @media(min-width:1024px){
+    .sidebar{position:sticky;transform:none;height:100vh;box-shadow:none}
+    .backdrop,.mob-only{display:none!important}
+  }
+
+  /* Sidebar */
+  .sb-head{padding:14px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sb-brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .sb-logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--brown),var(--amber));display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+  .sb-title{font-size:13.5px;font-weight:900;color:#FFF8F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-sub{font-size:10px;font-weight:700;color:#D6BFA8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-nav{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+  .sb-group{border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:3px;border:1px solid rgba(255,255,255,.08)}
+  .sb-grp-title{font-size:10px;font-weight:900;padding:2px 6px 4px;display:flex;align-items:center;justify-content:space-between;letter-spacing:.2px;color:#FFF8F0;opacity:.92}
+  .nav-btn{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:7px 9px;border-radius:9px;color:#EADBD0;font-size:11.5px;font-weight:700;text-align:right;
+    border-right:3px solid transparent;
+  }
+  .nav-btn:hover{background:rgba(255,255,255,.08)}
+  .nav-btn.active{color:#fff;font-weight:900}
+  .nav-left{display:flex;align-items:center;gap:8px;min-width:0}
+  .nav-ico{width:25px;height:25px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+  .nav-badge{padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:900;background:rgba(255,255,255,.22);color:#fff}
+  .nav-badge.red{background:#EF4444}
+  .sb-foot{padding:10px 14px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;color:#CBB5A0;display:flex;justify-content:space-between;font-weight:700}
+
+  /* Single Compact Sticky Topbar (NO extra top menu bar below!) */
+  .topbar{
+    position:sticky;top:0;z-index:45;background:rgba(255,255,255,.98);
+    border-bottom:2px solid var(--accent);padding:7px 10px;
+    display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;
+    overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    box-shadow:0 2px 10px rgba(44,30,20,.05);
+  }
+  .topbar::-webkit-scrollbar{display:none}
+  .topbar > *{flex-shrink:0;white-space:nowrap;height:32px;display:inline-flex;align-items:center;justify-content:center}
+  .menu-btn{width:32px;border-radius:9px;background:var(--sand);color:var(--sidebar);font-size:16px}
+  .sec-badge{gap:4px;padding:0 10px;border-radius:9px;color:#fff;font-size:11.5px;font-weight:900}
+  .pill{gap:4px;padding:0 9px;border-radius:999px;font-size:10.5px;font-weight:800}
+  .pill-save{background:#EBF1E7;color:var(--olive)}
+  .pill-copy-on{background:#E9F0F4;color:var(--blue)}
+  .pill-copy-off{background:var(--sand);color:var(--muted)}
+  .pill-acc{background:#FBF2E3;color:var(--brown)}
+  .icon-btn{position:relative;width:32px;border-radius:9px;background:var(--sand);font-size:14px}
+  .notif-dot{position:absolute;top:-3px;left:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:999px;background:#EF4444;color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center}
+
+  /* Bottom Navigation with Grouped Debt Capsule */
+  .bnav{
+    position:fixed;bottom:8px;left:8px;right:8px;z-index:50;
+    background:rgba(44,30,20,.97);border:1.5px solid rgba(255,215,150,.24);border-radius:20px;
+    padding:12px 5px 6px;display:flex;align-items:center;justify-content:space-between;gap:2px;
+    overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    box-shadow:0 12px 32px rgba(20,10,4,.42);
+  }
+  .bnav::-webkit-scrollbar{display:none}
+  .bnav-btn{
+    position:relative;flex:1 0 auto;min-width:46px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:3px 2px;border-radius:11px;color:#F3E7DA;font-size:8.5px;font-weight:800;
+    white-space:nowrap;transition:transform .16s;
+  }
+  .bnav-btn .bi{
+    width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-size:16px;line-height:1;border:1.5px solid rgba(255,255,255,.18);position:relative;
+  }
+  .bnav-btn .b-dot{
+    position:absolute;top:-4px;left:-4px;min-width:15px;height:15px;padding:0 3px;
+    border-radius:999px;background:#EF4444;color:#fff;font-size:8.5px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;border:1px solid #fff;
+  }
+  .bnav-btn.active{color:#FFFFFF;font-weight:900;transform:translateY(-2px)}
+  .bnav-btn.active .bi{transform:scale(1.07);border-color:#fff;box-shadow:0 5px 14px rgba(0,0,0,.38)}
+  .bnav-debt-group{
+    position:relative;display:flex;align-items:center;gap:2px;flex:0 0 auto;
+    border:1.5px solid rgba(16,185,129,.52);background:rgba(16,185,129,.14);
+    border-radius:14px;padding:3px 4px 2px;margin:0 2px;
+  }
+  .bnav-debt-lbl{
+    position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+    background:#10B981;color:#fff;font-size:7.5px;font-weight:900;
+    padding:1px 7px;border-radius:999px;white-space:nowrap;letter-spacing:.2px;
+    box-shadow:0 2px 6px rgba(0,0,0,.25);
+  }
+  @media(min-width:1024px){.bnav{max-width:740px;left:50%;right:auto;transform:translateX(-50%)}}
+
+  /* Content & Grids */
+  .content{padding:14px 12px 112px;max-width:1280px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  @media(min-width:640px){.content{padding:18px 20px 116px;gap:16px}}
+  .grid{display:grid;gap:12px}
+  .g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g-5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media(min-width:768px){.md-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:1024px){.g-4{grid-template-columns:repeat(4,minmax(0,1fr))}.g-5{grid-template-columns:repeat(5,minmax(0,1fr))}.lg-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+  .flex{display:flex}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:8px}.gap-3{gap:12px}
+  .h-scroll{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .h-scroll::-webkit-scrollbar{display:none}
+  .h-scroll > *{flex-shrink:0}
+  .mt-1{margin-top:4px}.mt-2{margin-top:8px}.mb-1{margin-bottom:4px}.mb-2{margin-bottom:8px}
+
+  /* Cards, Buttons, Inputs */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .p-2{padding:8px}.p-3{padding:11px}.p-4{padding:14px}.p-5{padding:17px}
+  .banner{border-radius:var(--radius);padding:14px 16px;color:#fff;display:flex;flex-direction:column;gap:10px}
+  @media(min-width:768px){.banner{flex-direction:row;align-items:center;justify-content:space-between}}
+  .kpi{padding:12px 13px;border-radius:var(--radius);background:#fff;border:1px solid var(--border);border-right:4px solid var(--brown);cursor:pointer}
+  .kpi-lbl{font-size:10.5px;font-weight:800;color:var(--muted)}
+  .kpi-val{font-size:17px;font-weight:900;margin-top:3px}
+  .kpi-sub{font-size:9.5px;font-weight:700;color:var(--muted);margin-top:2px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 12px;border-radius:10px;font-size:11.5px;font-weight:800;white-space:nowrap;text-decoration:none}
+  .btn-sm{padding:5px 9px;border-radius:8px;font-size:10.5px}
+  .btn-brown{background:var(--brown);color:#fff}
+  .btn-olive{background:var(--olive);color:#fff}
+  .btn-red{background:var(--red);color:#fff}
+  .btn-blue{background:var(--blue);color:#fff}
+  .btn-orange{background:var(--orange);color:#fff}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-purple{background:var(--purple);color:#fff}
+  .btn-amber{background:var(--amber);color:#fff}
+  .btn-beton{background:#B45309;color:#fff}
+  .btn-sand{background:var(--sand);color:var(--text)}
+  .btn-soft-olive{background:#EBF1E7;color:var(--olive)}
+  .btn-soft-red{background:#FCECEB;color:var(--red)}
+  .btn-soft-blue{background:#E9F0F4;color:var(--blue)}
+  .btn-soft-amber{background:#FBF2E3;color:var(--brown)}
+
+  .input,select.input,textarea.input{width:100%;padding:8px 10px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:700;outline:none}
+  .input:focus{border-color:var(--brown)}
+  .label{display:block;font-size:10.5px;font-weight:800;color:var(--muted);margin-bottom:3px}
+
+  /* Search box wrapper with inline clear button */
+  .search-wrap{position:relative;flex:1;min-width:160px;display:flex;align-items:center}
+  .search-wrap .input{padding-left:30px}
+  .search-clr{
+    position:absolute;left:6px;top:50%;transform:translateY(-50%);
+    width:22px;height:22px;border-radius:50%;background:var(--sand);color:var(--muted);
+    font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  }
+  .search-clr:hover{background:var(--border);color:var(--text)}
+  .cnt-pill{
+    display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;
+    background:var(--sand);color:var(--brown);font-size:10.5px;font-weight:900;white-space:nowrap;
+  }
+
+  .tag{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:7px;font-size:10px;font-weight:800}
+  .tag-brown{background:var(--sand);color:var(--brown)}
+  .tag-olive{background:#EBF1E7;color:var(--olive)}
+  .tag-red{background:#FCECEB;color:var(--red)}
+  .tag-blue{background:#E9F0F4;color:var(--blue)}
+  .tag-amber{background:#FEF3C7;color:#92400E}
+
+  .avatar-wrap{position:relative;flex-shrink:0;display:inline-block}
+  .avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--border);cursor:pointer}
+  .avatar-ph{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;cursor:pointer}
+  .cam-badge{
+    position:absolute;bottom:-2px;left:-2px;width:20px;height:20px;border-radius:50%;
+    background:var(--brown);color:#fff;border:1.5px solid #fff;font-size:10px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .tire-thumb{width:50px;height:50px;border-radius:10px;object-fit:cover;border:1.5px solid var(--border);flex-shrink:0;cursor:pointer;background:var(--bg)}
+
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:11.5px;text-align:right}
+  th{background:var(--sand);padding:8px;font-weight:900;color:var(--sidebar);white-space:nowrap}
+  td{padding:8px;border-top:1px solid var(--border);vertical-align:middle}
+
+  .modal-wrap{position:fixed;inset:0;background:rgba(28,16,8,.56);z-index:80;display:flex;align-items:center;justify-content:center;padding:10px}
+  .modal-box{background:#fff;border-radius:18px;border:1px solid var(--border);width:100%;max-width:740px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .modal-head{padding:12px 15px;background:var(--sand);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .modal-body{padding:14px;overflow-y:auto;flex:1}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:95;display:flex;align-items:center;justify-content:center;padding:16px}
+  .toasts{position:fixed;bottom:92px;left:12px;right:12px;max-width:340px;z-index:100;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  @media(min-width:1024px){.toasts{bottom:16px;right:auto}}
+  .toast{pointer-events:auto;padding:10px 13px;border-radius:11px;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+  .lock-screen{position:fixed;inset:0;background:rgba(44,30,20,.97);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px}
+  .inv-row{background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+
+  @media print{
+    body *{visibility:hidden}
+    #printArea,#printArea *{visibility:visible}
+    #printArea{position:fixed;inset:0;background:#fff!important;padding:18px!important;z-index:9999;border:none!important}
+    .no-print{display:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div id="backdrop" class="backdrop hidden"></div>
+
+  <!-- Right Sidebar (12 Sections in 4 Color-Coded Groups) -->
+  <aside id="sidebar" class="sidebar no-print">
+    <div class="sb-head">
+      <div class="sb-brand">
+        <div class="sb-logo">🛞</div>
+        <div style="min-width:0">
+          <div id="sbShopName" class="sb-title">دکانا تایرا</div>
+          <div id="sbShopSub" class="sb-sub">07504000000 • USD ($)</div>
+        </div>
+      </div>
+      <button id="closeDrawerBtn" class="mob-only" style="color:#fff;font-size:18px;padding:4px 8px" aria-label="داخستن">✕</button>
+    </div>
+    <nav class="sb-nav" id="sbNav"></nav>
+    <div class="sb-foot">
+      <span>خەزنکرن: دەستبەجێ ✓</span>
+      <span style="color:#F59E0B">USD $</span>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="main-col">
+    <!-- Single Compact Sticky Topbar (NO secondary menu bar below it) -->
+    <header id="topbar" class="topbar no-print">
+      <button id="openDrawerBtn" class="menu-btn mob-only" aria-label="مینو">☰</button>
+      <span id="secBadge" class="sec-badge" style="background:var(--brown)">🏠 سەرەکی</span>
+      <span id="savePill" class="pill pill-save">خەزنبوو ✓ <span id="saveTime" class="ltr"></span></span>
+      <button id="copyPill" class="pill pill-copy-on">کۆپی ✓</button>
+      <button id="acctPill" class="pill pill-acc" data-go="backup">☁️ ئەکاونت</button>
+      <button id="globalSearchBtn" class="icon-btn" title="گەڕانا گشتی">🔍</button>
+      <button id="notifBtn" class="icon-btn" title="ئاگەهداری">🔔<span id="notifCount" class="notif-dot hidden">0</span></button>
+    </header>
+
+    <main id="app" class="content"></main>
+
+    <!-- Bottom Navigation (All 4 Debt Sections Grouped Together) -->
+    <nav id="bottomNav" class="bnav no-print"></nav>
+  </div>
+</div>
+
+<!-- Hidden Quick Avatar Upload -->
+<input id="quickPhotoInput" type="file" accept="image/*" class="hidden">
+
+<!-- Modal -->
+<div id="modalWrap" class="modal-wrap hidden no-print">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle" style="font-size:14px;font-weight:900"></h3>
+      <button id="modalCloseBtn" class="btn btn-sm btn-sand" style="font-size:12px">✕</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox hidden no-print">
+  <div style="position:relative;max-width:92vw;max-height:88vh">
+    <button id="lightboxCloseBtn" style="position:absolute;top:-14px;left:-14px;width:34px;height:34px;border-radius:50%;background:#fff;font-weight:900">✕</button>
+    <img id="lightboxImg" src="" alt="وێنە" style="max-width:90vw;max-height:84vh;border-radius:14px;background:#fff">
+  </div>
+</div>
+
+<!-- Confirm -->
+<div id="confirmWrap" class="modal-wrap hidden no-print" style="z-index:90">
+  <div class="modal-box" style="max-width:360px;padding:18px">
+    <h4 id="confirmTitle" style="font-size:14px;font-weight:900"></h4>
+    <p id="confirmMsg" style="font-size:12px;color:var(--muted);margin:9px 0 15px;line-height:1.6"></p>
+    <div class="flex gap-2" style="justify-content:flex-end">
+      <button id="confirmCancel" class="btn btn-sand">نەخێر</button>
+      <button id="confirmOk" class="btn btn-red">بەلێ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div id="toasts" class="toasts no-print"></div>
+
+<!-- Security Lock -->
+<div id="lockScreen" class="lock-screen hidden no-print">
+  <div class="card p-5" style="max-width:350px;width:100%">
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="width:46px;height:46px;margin:0 auto 8px;border-radius:14px;background:var(--brown);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px">🔐</div>
+      <h3 style="font-size:15.5px;font-weight:900">سیستەم قفل کریە</h3>
+      <p style="font-size:11px;color:var(--muted);margin-top:3px">ئیمێل یان مۆبایل و پاسۆردێ خۆ بنڤیسە</p>
+    </div>
+    <form id="unlockForm" class="grid" style="gap:10px">
+      <div><label class="label">ئیمێل یان مۆبایل</label><input id="unlockId" class="input ltr" required></div>
+      <div><label class="label">پاسۆرد</label><input id="unlockPass" type="password" class="input ltr" required></div>
+      <p id="unlockErr" class="hidden tag tag-red" style="justify-content:center;padding:7px"></p>
+      <button type="submit" class="btn btn-brown" style="padding:10px;font-size:13px">🔓 ڤەکرن</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ==================== CONSTANTS ==================== */
+  const BRANDS = ['Michelin','Bridgestone','Goodyear','Continental','Pirelli','Hankook','Triangle','Linglong','Sailun','Double Coin','Aeolus','Westlake','Yokohama','Dunlop','Toyo'];
+  const SIZES = ['385/65 22.5','385/55 22.5','315/80 22.5','315/70 22.5','295/80 22.5'];
+  const PLYS = ['24','22','20','18'];
+  const ORIGINS = ['چین','تایلەندی','ڤێتنامی','ئەوروپی (سربی)'];
+  const TREADS = ['زنجیر','پیلۆت','جەبەلی','ئاسایی'];
+  const VEHICLES = ['تڕێلە','سەیارا بچووک'];
+  const EXP_CATS = ['خوارن','کارەب','عاملیە','کرێ','ڤەگوهەستن','گشتی'];
+
+  const GROUPS = [
+    { id:'home', label:'سەرەکی', tint:'rgba(217,119,6,.12)', border:'rgba(217,119,6,.32)', ids:['dashboard'] },
+    { id:'debts', label:'قەرز و دەین', tint:'rgba(16,185,129,.12)', border:'rgba(16,185,129,.35)', ids:['receivables','concrete','deadlines','payables'] },
+    { id:'stock', label:'کۆگەهـ و دارایی', tint:'rgba(14,165,233,.12)', border:'rgba(14,165,233,.32)', ids:['tires','warehouses','transactions','expenses'] },
+    { id:'admin', label:'ڕێڤەبرن و ڕاپۆرت', tint:'rgba(139,92,246,.12)', border:'rgba(139,92,246,.32)', ids:['people','reports','trash','backup'] }
+  ];
+
+  const SECTIONS = [
+    { id:'dashboard', group:'home', label:'سەرەکی', short:'سەرەکی', ico:'🏠', color:'#6B4423', navBg:'#D97706', navTint:'rgba(217,119,6,.26)' },
+    { id:'receivables', group:'debts', label:'قەرزێن مە ل سەر خەلکی', short:'قەرزێن مە', ico:'📥', color:'#556B47', navBg:'#10B981', navTint:'rgba(16,185,129,.26)' },
+    { id:'concrete', group:'debts', label:'دوکانێن (ساحا بتون)', short:'ساحا بتون', ico:'🏗️', color:'#B45309', navBg:'#F59E0B', navTint:'rgba(245,158,11,.26)' },
+    { id:'deadlines', group:'debts', label:'وادێ قەرزداران و نۆتیفیکەیشن', short:'وادە', ico:'⏰', color:'#DC2626', navBg:'#F43F5E', navTint:'rgba(244,63,94,.26)' },
+    { id:'payables', group:'debts', label:'دەینێن شەریکاتان ل سەر مە', short:'شەریکە', ico:'🏢', color:'#B5423B', navBg:'#EF4444', navTint:'rgba(239,68,68,.26)' },
+    { id:'tires', group:'stock', label:'کۆگەها تایران (گشتی)', short:'کۆگەهـ', ico:'🛞', color:'#3B6E8C', navBg:'#0EA5E9', navTint:'rgba(14,165,233,.26)' },
+    { id:'warehouses', group:'stock', label:'کۆگەهێن من (جودا)', short:'کۆگەهێن من', ico:'🏭', color:'#0F766E', navBg:'#14B8A6', navTint:'rgba(20,184,166,.26)' },
+    { id:'transactions', group:'stock', label:'کڕین و فرۆتن', short:'کڕین/فرۆتن', ico:'🧾', color:'#C86428', navBg:'#F97316', navTint:'rgba(249,115,22,.26)' },
+    { id:'expenses', group:'stock', label:'خەرجیێن رۆژانە و هەیڤانە', short:'خەرجی', ico:'💸', color:'#2A7B76', navBg:'#14B8A6', navTint:'rgba(20,184,166,.26)' },
+    { id:'people', group:'admin', label:'کڕیار، شەریکە و کارمەند', short:'کارمەند', ico:'👥', color:'#6E4B8A', navBg:'#8B5CF6', navTint:'rgba(139,92,246,.26)' },
+    { id:'reports', group:'admin', label:'ڕاپۆرت', short:'ڕاپۆرت', ico:'📊', color:'#3B5998', navBg:'#3B82F6', navTint:'rgba(59,130,246,.26)' },
+    { id:'trash', group:'admin', label:'سەلکا ژێبرنێ', short:'ژێبرن', ico:'🗑️', color:'#7A5C58', navBg:'#78716C', navTint:'rgba(120,113,108,.26)' },
+    { id:'backup', group:'admin', label:'ئەکاونت، باکئەپ و سێکیوریتی', short:'ئەکاونت', ico:'☁️', color:'#4A5568', navBg:'#64748B', navTint:'rgba(100,116,139,.26)' }
+  ];
+  const SEC_MAP = {};
+  SECTIONS.forEach(s => { SEC_MAP[s.id] = s; });
+
+  /* ==================== BULLETPROOF NORMALIZED SEARCH ENGINE ==================== */
+  function normText(s){
+    if(s === null || s === undefined) return '';
+    return String(s)
+      .toLowerCase()
+      .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0))
+      .replace(/[\u064B-\u065F\u0640\u200C\u200D]/g, '')
+      .replace(/ك/g, 'ک')
+      .replace(/[يىئ]/g, 'ی')
+      .replace(/[ەة]/g, 'ه')
+      .replace(/ؤ/g, 'و')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ڕ/g, 'ر')
+      .replace(/ڵ/g, 'ل')
+      .replace(/ۆ/g, 'و')
+      .replace(/ێ/g, 'ی')
+      .replace(/ڤ/g, 'ف')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function compactText(s){
+    return normText(s).replace(/[\s\/\-\_•,\.\(\):\+\$]/g, '');
+  }
+  function matchesQuery(query, ...fields){
+    const nq = normText(query);
+    if(!nq) return true;
+    const hay = normText(fields.filter(v => v !== null && v !== undefined && v !== '').join(' '));
+    const cHay = compactText(hay);
+    const tokens = nq.split(' ').filter(Boolean);
+    return tokens.every(tok => {
+      if(hay.includes(tok)) return true;
+      const cTok = compactText(tok);
+      return cTok.length > 0 && cHay.includes(cTok);
+    });
+  }
+
+  /* ==================== SAFE STORAGE ==================== */
+  const MEM = {};
+  const STORE_KEY = 'dukan_tires_v12';
+  const SNAP_KEY = 'dukan_tires_snaps_v12';
+  function safeGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return MEM[k] || null; } }
+  function safeSet(k,v){ MEM[k] = v; try { window.localStorage.setItem(k,v); } catch(e){} }
+
+  /* ==================== HELPERS ==================== */
+  const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,6);
+  const todayISO = () => { try { return new Date().toISOString().slice(0,10); } catch(e){ return '2026-12-23'; } };
+  const addDaysISO = (days, base) => {
+    const d = base ? new Date(base + 'T00:00:00') : new Date();
+    d.setDate(d.getDate() + (Number(days) || 0));
+    return d.toISOString().slice(0,10);
+  };
+  const nowHHMM = () => {
+    const d = new Date();
+    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  };
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const fmtUSD = v => {
+    const n = Number(v) || 0, neg = n < 0, abs = Math.abs(n);
+    const dec = Math.round(abs * 100) % 100 !== 0;
+    return (neg ? '-$' : '$') + abs.toLocaleString('en-US',{minimumFractionDigits:dec?2:0,maximumFractionDigits:2});
+  };
+  function fmtQty(pcs){
+    const n = Math.max(0, Math.round(Number(pcs) || 0));
+    if(n === 0) return '0 تاک';
+    const j = Math.floor(n / 2), r = n % 2;
+    if(j === 0) return n + ' تاک';
+    if(r === 0) return n + ' تاک (' + j + ' جوت)';
+    return n + ' تاک (' + j + ' جوت و 1 تاک)';
+  }
+  const tireLabel = t => [t.brand, t.size, t.ply ? t.ply + ' قاط' : '', t.tread, t.origin].filter(Boolean).join(' • ');
+  function makeTireSVG(brand, size, color){
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="22" fill="#FAF6F0"/><circle cx="80" cy="68" r="46" fill="#2C1E14" stroke="'+color+'" stroke-width="8"/><circle cx="80" cy="68" r="20" fill="#E6DDD0"/><circle cx="80" cy="68" r="6" fill="'+color+'"/><text x="80" y="136" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#2C1E14">'+brand+'</text><text x="80" y="151" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#6B4423">'+size+'</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function compressImage(file, cb){
+    if(!file) return;
+    try{
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          try{
+            const max = 220; let w = img.width, h = img.height;
+            if(w > h && w > max){ h = Math.round(h * max / w); w = max; }
+            else if(h > max){ w = Math.round(w * max / h); h = max; }
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img,0,0,w,h);
+            cb(c.toDataURL('image/jpeg',0.58));
+          }catch(e){}
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    }catch(e){}
+  }
+  async function hashPass(str){
+    try{
+      if(window.crypto && crypto.subtle){
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return 'sha_' + Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+      }
+    }catch(e){}
+    let h = 2166136261;
+    for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h,16777619); }
+    return 'fnv_' + (h >>> 0).toString(16);
+  }
+  function getMapHref(loc, mapUrl){
+    if(mapUrl && /^https?:\/\//i.test(mapUrl.trim())) return mapUrl.trim();
+    if(loc && loc.trim()) return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(loc.trim());
+    return '';
+  }
+
+  /* ==================== SEED & STATE ==================== */
+  function getSeed(){
+    const t = todayISO();
+    const img1 = makeTireSVG('Triangle','385/65 22.5','#6B4423');
+    const img2 = makeTireSVG('Michelin','315/80 22.5','#3B6E8C');
+    const img3 = makeTireSVG('Sailun','295/80 22.5','#556B47');
+    return {
+      settings:{
+        autoCopy:true,
+        lowStockLimit:4,
+        shop:{ name:'دکانا تایرا', phone:'07504000000', address:'دهۆک - جادەیا سەرەکی' },
+        security:{ enabled:false, email:'', phone:'', passHash:'' }
+      },
+      warehouses:[
+        { id:'w1', name:'کۆگەها سەرەکی', location:'دهۆک - جادەیا سەرەکی', notes:'کۆگەها دوکانێ' },
+        { id:'w2', name:'کۆگەها ٢ (دەرڤە)', location:'زاخۆ - رێکا سەرەکی', notes:'تایرێن تڕێلان' }
+      ],
+      tires:[
+        { id:'t1', warehouseId:'w1', brand:'Triangle', size:'385/65 22.5', ply:'24', origin:'چین', tread:'پیلۆت', vehicle:'تڕێلە', dot:'2026/04', qty:10, buyPrice:245, sellPrice:280, photo:img1 },
+        { id:'t2', warehouseId:'w1', brand:'Michelin', size:'315/80 22.5', ply:'22', origin:'ئەوروپی (سربی)', tread:'زنجیر', vehicle:'تڕێلە', dot:'2026/02', qty:4, buyPrice:390, sellPrice:445, photo:img2 },
+        { id:'t3', warehouseId:'w2', brand:'Sailun', size:'295/80 22.5', ply:'20', origin:'ڤێتنامی', tread:'جەبەلی', vehicle:'تڕێلە', dot:'2026/03', qty:6, buyPrice:210, sellPrice:245, photo:img3 }
+      ],
+      customers:[
+        { id:'c1', name:'کاروان محەمەد', phone:'07504123456', photo:'', location:'دهۆک - سەرێ کانیێ، نێزیک پێشانگەها سەیاران', mapUrl:'', notes:'خۆدانێ تڕێلان' },
+        { id:'c2', name:'هەڤاڵ عەلی', phone:'07503216549', photo:'', location:'زاخۆ - رێکا ئیبراهیم خەلیل', mapUrl:'', notes:'کۆمپانیا گەهاندنێ' }
+      ],
+      suppliers:[
+        { id:'s1', name:'شەریکا میشلان دهۆک', phone:'07507891234', photo:'', location:'دهۆک - جادەیا بارزان', mapUrl:'', notes:'دابینکەرێ تایران' }
+      ],
+      employees:[
+        { id:'e1', name:'دیار سەلیم', phone:'07505551122', photo:'', role:'فرۆشیار و قاسەدار', salary:600, notes:'' },
+        { id:'e2', name:'بەرهەم حەسەن', phone:'07506663344', photo:'', role:'کۆگەهـ و داگرتن', salary:500, notes:'' }
+      ],
+      receivables:[
+        {
+          id:'r1', personId:'c1', name:'کاروان محەمەد', phone:'07504123456', accountPhoto:'', tirePhoto:img1,
+          location:'دهۆک - سەرێ کانیێ، نێزیک پێشانگەها سەیاران', mapUrl:'',
+          tireInfo:{ brand:'Triangle', size:'385/65 22.5', ply:'24', origin:'چین', tread:'پیلۆت', vehicle:'تڕێلە', unit:'pair', qty:4, dot:'2026/04' },
+          total:1120, paid:400, plan:'grace', graceDays:5, graceStart:t, dueDate:addDaysISO(5), monthlyAmount:0, dueDay:1, notes:'مەجالێ ٥ رۆژان',
+          payments:[{ id:'p1', amount:400, employee:'دیار سەلیم', date:t, time:'10:30', note:'پێشەکی' }]
+        }
+      ],
+      concrete:[
+        {
+          id:'co1', personId:'', name:'ساحا بتون یا بارزان', phone:'07504441122', accountPhoto:'', tirePhoto:img1,
+          location:'دهۆک - ساحا بتون یا بارزان', mapUrl:'',
+          tireInfo:{ brand:'Triangle', size:'385/65 22.5', ply:'24', origin:'چین', tread:'پیلۆت', vehicle:'تڕێلە', unit:'pair', qty:4, dot:'2026/04' },
+          total:1120, paid:320, plan:'grace', graceDays:7, graceStart:addDaysISO(-5), dueDate:addDaysISO(2), monthlyAmount:0, dueDay:1, notes:'مەجالێ ٧ رۆژان',
+          payments:[{ id:'cp1', amount:320, employee:'دیار سەلیم', date:addDaysISO(-5), time:'09:40', note:'پێشەکی' }]
+        },
+        {
+          id:'co2', personId:'', name:'ساحا بتون یا زاخۆ', phone:'07507778899', accountPhoto:'', tirePhoto:img3,
+          location:'زاخۆ - جادەیا پیشەسازی', mapUrl:'',
+          tireInfo:{ brand:'Sailun', size:'295/80 22.5', ply:'20', origin:'ڤێتنامی', tread:'جەبەلی', vehicle:'تڕێلە', unit:'pair', qty:2, dot:'2026/03' },
+          total:490, paid:100, plan:'grace', graceDays:5, graceStart:addDaysISO(-7), dueDate:addDaysISO(-2), monthlyAmount:0, dueDay:1, notes:'درەنگکەفتی ٢ رۆژ!',
+          payments:[{ id:'cp2', amount:100, employee:'دیار سەلیم', date:addDaysISO(-7), time:'11:00', note:'بەشەک' }]
+        }
+      ],
+      payables:[
+        {
+          id:'py1', personId:'s1', name:'شەریکا میشلان دهۆک', phone:'07507891234', accountPhoto:'', tirePhoto:img2,
+          location:'دهۆک - جادەیا بارزان', mapUrl:'',
+          tireInfo:{ brand:'Michelin', size:'315/80 22.5', ply:'22', origin:'ئەوروپی (سربی)', tread:'زنجیر', vehicle:'تڕێلە', unit:'pair', qty:4, dot:'2026/02' },
+          total:1560, paid:560, plan:'deadline', graceDays:15, graceStart:t, dueDate:addDaysISO(15), monthlyAmount:0, dueDay:1, notes:'فاکتۆرا کڕینا تایران',
+          payments:[{ id:'p2', amount:560, employee:'دیار سەلیم', date:t, time:'12:15', note:'بەشەک ژ دەینی' }]
+        }
+      ],
+      transactions:[
+        {
+          id:'tx1', inv:'INV-1001', type:'sale', targetSec:'receivables', personId:'c1', personName:'کاروان محەمەد', personPhone:'07504123456',
+          employee:'دیار سەلیم', payMethod:'credit', total:1120, date:t, time:'10:15',
+          items:[{ tireId:'t1', brand:'Triangle', size:'385/65 22.5', ply:'24', origin:'چین', tread:'پیلۆت', vehicle:'تڕێلە', tireName:'Triangle • 385/65 22.5 • 24 قاط • پیلۆت • چین', tirePhoto:img1, dot:'2026/04', qty:4, unitPrice:280, subtotal:1120 }]
+        },
+        {
+          id:'tx2', inv:'INV-1002', type:'purchase', targetSec:'payables', personId:'s1', personName:'شەریکا میشلان دهۆک', personPhone:'07507891234',
+          employee:'دیار سەلیم', payMethod:'credit', total:1560, date:t, time:'11:45',
+          driverName:'شڤان حەسەن', driverPhone:'07509998877', truckPlate:'24-D 55412', workersName:'ئەحمەد و عومەر', workersFee:30,
+          items:[{ tireId:'t2', brand:'Michelin', size:'315/80 22.5', ply:'22', origin:'ئەوروپی (سربی)', tread:'زنجیر', vehicle:'تڕێلە', tireName:'Michelin • 315/80 22.5 • 22 قاط • زنجیر • ئەوروپی (سربی)', tirePhoto:img2, dot:'2026/02', qty:4, unitPrice:390, subtotal:1560 }]
+        }
+      ],
+      expenses:[
+        { id:'ex1', title:'عاملیەیا داگرتنێ (ئەحمەد و عومەر)', category:'عاملیە', period:'daily', amount:30, date:t, employee:'دیار سەلیم', notes:'INV-1002' },
+        { id:'ex2', title:'خوارنا نیڤرۆ یا کارمەندان', category:'خوارن', period:'daily', amount:15, date:t, employee:'بەرهەم حەسەن', notes:'' },
+        { id:'ex3', title:'کرێیا دوکان و کۆگەهێ', category:'کرێ', period:'monthly', amount:500, date:t, employee:'خۆدانێ دوکانێ', notes:'هەیڤا ١٢' }
+      ],
+      trash:[],
+      invSeq:1003
+    };
+  }
+
+  function mergeWithSeed(p){
+    const def = getSeed();
+    if(!p || typeof p !== 'object') return def;
+    return {
+      settings:{
+        autoCopy: typeof p.settings?.autoCopy === 'boolean' ? p.settings.autoCopy : true,
+        lowStockLimit: Math.max(0, Number(p.settings?.lowStockLimit ?? 4) || 0),
+        shop:{
+          name: String(p.settings?.shop?.name || def.settings.shop.name),
+          phone: String(p.settings?.shop?.phone || def.settings.shop.phone),
+          address: String(p.settings?.shop?.address || def.settings.shop.address)
+        },
+        security:{
+          enabled: !!p.settings?.security?.enabled,
+          email: String(p.settings?.security?.email || ''),
+          phone: String(p.settings?.security?.phone || ''),
+          passHash: String(p.settings?.security?.passHash || '')
+        }
+      },
+      warehouses: Array.isArray(p.warehouses) ? p.warehouses : def.warehouses,
+      tires: Array.isArray(p.tires) ? p.tires : def.tires,
+      customers: Array.isArray(p.customers) ? p.customers : def.customers,
+      suppliers: Array.isArray(p.suppliers) ? p.suppliers : def.suppliers,
+      employees: Array.isArray(p.employees) ? p.employees : def.employees,
+      receivables: Array.isArray(p.receivables) ? p.receivables : def.receivables,
+      concrete: Array.isArray(p.concrete) ? p.concrete : def.concrete,
+      payables: Array.isArray(p.payables) ? p.payables : def.payables,
+      transactions: Array.isArray(p.transactions) ? p.transactions : def.transactions,
+      expenses: Array.isArray(p.expenses) ? p.expenses : def.expenses,
+      trash: Array.isArray(p.trash) ? p.trash : [],
+      invSeq: Number(p.invSeq) || 1003
+    };
+  }
+
+  let DB = getSeed(), SNAPS = {};
+  let currentView = 'dashboard', confirmCb = null, quickPhotoTarget = null;
+  const NOTIFIED = {};
+  const UI = {
+    receivables:{ q:'', filter:'all', brand:'all', size:'all', ply:'all', origin:'all', tread:'all', vehicle:'all' },
+    concrete:{ q:'', filter:'all', brand:'all', size:'all', ply:'all', origin:'all', tread:'all', vehicle:'all' },
+    payables:{ q:'', filter:'all', brand:'all', size:'all', ply:'all', origin:'all', tread:'all', vehicle:'all' },
+    deadlines:{ sec:'all', status:'all', q:'' },
+    tires:{ q:'', brand:'all', size:'all', ply:'all', origin:'all', tread:'all', vehicle:'all', lowOnly:false },
+    warehouses:{ selected:'all', q:'' },
+    transactions:{ q:'', type:'all', brand:'all', size:'all', ply:'all', origin:'all', tread:'all', vehicle:'all' },
+    reports:{ q:'', brand:'all', size:'all', ply:'all', origin:'all', tread:'all', vehicle:'all' },
+    expenses:{ q:'', period:'all', category:'all' },
+    people:{ tab:'customers', q:'' },
+    trash:{ q:'' }
+  };
+
+  function loadStorage(){
+    try{
+      const r = safeGet(STORE_KEY); if(r) DB = mergeWithSeed(JSON.parse(r));
+      const s = safeGet(SNAP_KEY); if(s) SNAPS = JSON.parse(s) || {};
+    }catch(e){ DB = getSeed(); SNAPS = {}; }
+  }
+  function saveDB(snapSec){
+    if(snapSec && Array.isArray(DB[snapSec])){
+      try{
+        if(!Array.isArray(SNAPS[snapSec])) SNAPS[snapSec] = [];
+        SNAPS[snapSec].unshift({ id:uid(), label:SEC_MAP[snapSec]?.label||snapSec, at:todayISO()+' '+nowHHMM(), count:DB[snapSec].length, data:JSON.parse(JSON.stringify(DB[snapSec])) });
+        if(SNAPS[snapSec].length > 10) SNAPS[snapSec] = SNAPS[snapSec].slice(0,10);
+        safeSet(SNAP_KEY, JSON.stringify(SNAPS));
+      }catch(e){}
+    }
+    try{ safeSet(STORE_KEY, JSON.stringify(DB)); }catch(e){}
+    const st = document.getElementById('saveTime'); if(st) st.textContent = nowHHMM();
+    updateShopBrandUI();
+    renderNavs();
+  }
+
+  /* ==================== UI HELPERS ==================== */
+  function toast(msg, type){
+    const box = document.getElementById('toasts'); if(!box) return;
+    const el = document.createElement('div'); el.className = 'toast';
+    el.style.background = type==='error' ? 'var(--red)' : (type==='info' ? 'var(--sidebar)' : 'var(--olive)');
+    el.innerHTML = '<span>'+esc(msg)+'</span>';
+    box.appendChild(el);
+    setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(),220); }, 3200);
+  }
+  function copyText(text, msg){
+    try{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); toast(msg||'کۆپی بوو ✓'); }catch(e){}
+  }
+  function autoCopyIfOn(text){ if(DB.settings.autoCopy) copyText(text, 'کۆپیا ئۆتۆماتیکی ✓'); }
+  function updateCopyPill(){ const b=document.getElementById('copyPill'); if(!b) return; b.className='pill '+(DB.settings.autoCopy?'pill-copy-on':'pill-copy-off'); b.textContent=DB.settings.autoCopy?'کۆپی ✓':'کۆپی ✕'; }
+  function updateShopBrandUI(){
+    const sh = DB.settings?.shop || {};
+    const t = document.getElementById('sbShopName'), s = document.getElementById('sbShopSub');
+    if(t) t.textContent = sh.name || 'دکانا تایرا';
+    if(s) s.textContent = [sh.phone,'USD ($)'].filter(Boolean).join(' • ');
+  }
+  function playChime(){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+      const ctx = new AC(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(760,ctx.currentTime); o.frequency.exponentialRampToValueAtTime(980,ctx.currentTime+.14);
+      g.gain.setValueAtTime(.14,ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.42);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+.42);
+    }catch(e){}
+  }
+  function sendBrowserNotif(title, body){
+    try{ if('Notification' in window && Notification.permission==='granted'){ new Notification(title,{body}); return true; } }catch(e){}
+    return false;
+  }
+  function openModal(title, html){ document.getElementById('modalTitle').textContent=title; document.getElementById('modalBody').innerHTML=html; document.getElementById('modalWrap').classList.remove('hidden'); }
+  function closeModal(){ document.getElementById('modalWrap').classList.add('hidden'); document.getElementById('modalBody').innerHTML=''; }
+  function openLightbox(src){ if(!src) return; document.getElementById('lightboxImg').src=src; document.getElementById('lightbox').classList.remove('hidden'); }
+  function closeLightbox(){ document.getElementById('lightbox').classList.add('hidden'); document.getElementById('lightboxImg').src=''; }
+  function askConfirm(title, msg, cb){ document.getElementById('confirmTitle').textContent=title; document.getElementById('confirmMsg').textContent=msg; confirmCb=cb; document.getElementById('confirmWrap').classList.remove('hidden'); }
+  function closeConfirm(){ document.getElementById('confirmWrap').classList.add('hidden'); confirmCb=null; }
+  function toggleDrawer(open){ document.getElementById('sidebar').classList.toggle('open',!!open); document.getElementById('backdrop').classList.toggle('hidden',!open); }
+
+  function searchInputHTML(id, clrId, value, placeholder){
+    return '<div class="search-wrap"><input id="'+id+'" class="input" value="'+esc(value||'')+'" placeholder="'+esc(placeholder)+'"><button type="button" id="'+clrId+'" class="search-clr '+(value?'':'hidden')+'" title="پاکژکرن">✕</button></div>';
+  }
+  function bindClearBtn(inputId, clrId, onClear){
+    const inp = document.getElementById(inputId), clr = document.getElementById(clrId);
+    if(!inp || !clr) return;
+    inp.addEventListener('input', () => clr.classList.toggle('hidden', !inp.value));
+    clr.addEventListener('click', () => { inp.value = ''; clr.classList.add('hidden'); onClear(); inp.focus(); });
+  }
+
+  /* ==================== DUE DATES & ALERTS ==================== */
+  function getDueInfo(d){
+    const rem = Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0));
+    if(rem<=0) return { label:'خلاس بوو ✓', urgent:false, overdue:false, daysLeft:999, hasDue:false };
+    const now = new Date(); now.setHours(0,0,0,0);
+    if(d.plan==='monthly'){
+      const day = Math.min(28,Math.max(1,Number(d.dueDay)||1));
+      let tg = new Date(now.getFullYear(),now.getMonth(),day);
+      if(tg < now) tg = new Date(now.getFullYear(),now.getMonth()+1,day);
+      const diff = Math.ceil((tg-now)/86400000);
+      return { label: diff===0?'ئەڤرۆ سەرێ هەیڤێ یە!':'قستا هەیڤانە پشتی '+diff+' رۆژان', urgent:diff<=7, overdue:false, daysLeft:diff, hasDue:true };
+    }
+    if(d.dueDate){
+      const tg = new Date(d.dueDate + 'T00:00:00');
+      const diff = Math.ceil((tg-now)/86400000);
+      if(diff < 0) return { label:'درەنگکەفتی ('+Math.abs(diff)+' رۆژ)!', urgent:true, overdue:true, daysLeft:diff, hasDue:true };
+      if(diff === 0) return { label:'ئەڤرۆ وادێ هێنانا پارەیە!', urgent:true, overdue:false, daysLeft:0, hasDue:true };
+      return { label:'پشتی '+diff+' رۆژان ('+d.dueDate+')', urgent:diff<=7, overdue:false, daysLeft:diff, hasDue:true };
+    }
+    return { label:'بێ وادە (بەردەوام)', urgent:false, overdue:false, daysLeft:999, hasDue:false };
+  }
+  function getAllOpenDebts(){
+    const out = [];
+    ['receivables','concrete','payables'].forEach(sec => (DB[sec]||[]).forEach(d => {
+      const rem = Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0));
+      if(rem>0) out.push({ sec, d, rem, due:getDueInfo(d) });
+    }));
+    return out.sort((a,b)=>a.due.daysLeft-b.due.daysLeft);
+  }
+  function getAlerts(){
+    const list = [];
+    getAllOpenDebts().forEach(x => {
+      if(x.due.overdue || x.due.daysLeft<=3){
+        const tag = x.sec==='concrete'?'🏗️ ساحا بتون • ':(x.sec==='payables'?'🏢 شەریکە • ':'');
+        list.push({ kind:'debt', sec:x.sec, id:x.d.id, title:x.d.name, sub:tag+x.due.label+' • '+fmtUSD(x.rem), overdue:x.due.overdue });
+      }
+    });
+    const lim = Number(DB.settings?.lowStockLimit ?? 4);
+    DB.tires.forEach(t => { if(Number(t.qty)<=lim) list.push({ kind:'tire', id:t.id, title:t.brand+' ('+t.size+')', sub:'کۆگەهـ کێمە (≤'+lim+') • '+fmtQty(t.qty) }); });
+    return list;
+  }
+  function checkAlertsInterval(){
+    const today = todayISO();
+    const lim = Number(DB.settings?.lowStockLimit ?? 4);
+    getAllOpenDebts().filter(x=>x.due.overdue || x.due.daysLeft===0).forEach(x => {
+      const k = today+'_'+x.sec+'_'+x.d.id; if(NOTIFIED[k]) return; NOTIFIED[k]=true;
+      const msg = x.d.name+' • '+x.due.label+' • '+fmtUSD(x.rem);
+      playChime(); sendBrowserNotif('⏰ بیرئانینا قەرزی', msg); toast('⏰ '+msg, x.due.overdue?'error':'info');
+    });
+    DB.tires.forEach(t => {
+      if(Number(t.qty) <= lim){
+        const k = today+'_tire_'+t.id+'_'+lim; if(NOTIFIED[k]) return; NOTIFIED[k]=true;
+        const msg = 'کۆگەهـ کێمە: '+t.brand+' ('+t.size+') • ماوە: '+fmtQty(t.qty);
+        playChime(); sendBrowserNotif('🛞 ئاگەهداریا کۆگەهێ', msg); toast('🛞 '+msg, 'error');
+      }
+    });
+    updateNotifDot();
+  }
+
+  /* ==================== NAVIGATION (SIDEBAR + BOTTOM NAV ONLY) ==================== */
+  function secCount(id){
+    if(id==='receivables') return DB.receivables.filter(d=>(Number(d.total)-Number(d.paid))>0).length;
+    if(id==='concrete') return DB.concrete.filter(d=>(Number(d.total)-Number(d.paid))>0).length;
+    if(id==='payables') return DB.payables.filter(d=>(Number(d.total)-Number(d.paid))>0).length;
+    if(id==='deadlines') return getAllOpenDebts().filter(x=>x.due.overdue || x.due.daysLeft<=3).length;
+    if(id==='tires'){ const lim = Number(DB.settings?.lowStockLimit ?? 4); return DB.tires.filter(t=>Number(t.qty)<=lim).length; }
+    if(id==='trash') return DB.trash.length;
+    return 0;
+  }
+
+  function renderSidebar(){
+    const box = document.getElementById('sbNav'); if(!box) return;
+    box.innerHTML = GROUPS.map(g => `
+      <div class="sb-group" style="background:${g.tint};border-color:${g.border}">
+        ${g.id!=='home'?`<div class="sb-grp-title"><span>${g.label}</span></div>`:''}
+        ${g.ids.map(id => {
+          const s = SEC_MAP[id], act = currentView===id, c = secCount(id);
+          return `<button class="nav-btn ${act?'active':''}" data-go="${id}" style="${act?'background:'+s.color+';border-right-color:#fff':'border-right-color:'+s.color}">
+            <span class="nav-left"><span class="nav-ico" style="background:${act?'rgba(255,255,255,.22)':s.navBg}">${s.ico}</span><span>${s.label}</span></span>
+            ${c>0?`<span class="nav-badge ${id==='deadlines'||id==='tires'?'red':''}">${c}</span>`:''}
+          </button>`;
+        }).join('')}
+      </div>
+    `).join('');
+  }
+
+  function renderBottomNav(){
+    const box = document.getElementById('bottomNav'); if(!box) return;
+    const dueCnt = secCount('deadlines');
+    const mkBtn = (id, dot) => {
+      const s = SEC_MAP[id], act = currentView === id;
+      return '<button class="bnav-btn '+(act?'active':'')+'" data-go="'+id+'">'+
+        '<span class="bi" style="background:'+(act?s.navBg:s.navTint)+'">'+s.ico+(dot>0?'<span class="b-dot">'+dot+'</span>':'')+'</span>'+
+        '<span>'+s.short+'</span></button>';
+    };
+    box.innerHTML =
+      mkBtn('dashboard',0) +
+      '<div class="bnav-debt-group"><span class="bnav-debt-lbl">قەرز و دەین</span>'+
+        mkBtn('receivables',0) +
+        mkBtn('concrete',0) +
+        mkBtn('deadlines',dueCnt) +
+        mkBtn('payables',0) +
+      '</div>' +
+      mkBtn('tires',0) +
+      mkBtn('transactions',0);
+  }
+
+  function updateNotifDot(){
+    const n = getAlerts().length, dot = document.getElementById('notifCount');
+    if(!dot) return; dot.textContent = n; dot.classList.toggle('hidden', n===0);
+  }
+
+  function renderNavs(){ renderSidebar(); renderBottomNav(); updateNotifDot(); }
+
+  function go(view){
+    if(!SEC_MAP[view]) view = 'dashboard';
+    currentView = view; toggleDrawer(false);
+    const s = SEC_MAP[view];
+    document.documentElement.style.setProperty('--accent', s.color);
+    const badge = document.getElementById('secBadge'); badge.textContent = s.ico + ' ' + s.short; badge.style.background = s.color;
+    updateShopBrandUI();
+    renderNavs();
+    render();
+    try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){}
+  }
+
+  /* ==================== DEEP FIELD EXTRACTORS FOR SEARCH ==================== */
+  function accountMatches(sec, d, q){
+    if(!normText(q)) return true;
+    const rem = Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0));
+    const due = getDueInfo(d);
+    const txs = getAccountTxs(sec, d);
+    const ti = d.tireInfo || {};
+    const fields = [
+      d.name, d.phone, d.location, d.notes, d.total, d.paid, rem, d.dueDate, d.plan,
+      due.label, rem<=0 ? 'خلاس واصل' : 'ماوی قەرز',
+      d.plan==='monthly' ? 'هەیڤانە قست' : 'مەجال',
+      ti.brand, ti.size, ti.ply, ti.origin, ti.tread, ti.vehicle, ti.dot,
+      ...txs.flatMap(tx => [tx.inv, tx.date, tx.employee, ...(tx.items||[]).flatMap(i=>[i.tireName,i.brand,i.size,i.ply,i.origin,i.tread,i.dot])]),
+      ...(d.payments||[]).flatMap(p => [p.employee, p.note, p.date, p.amount])
+    ];
+    return matchesQuery(q, ...fields);
+  }
+  function tireMatches(t, q){
+    return matchesQuery(q, t.brand, t.size, t.ply, t.ply+' قاط', t.origin, t.tread, t.vehicle, t.dot, t.qty, t.buyPrice, t.sellPrice);
+  }
+  function txMatches(tx, q){
+    return matchesQuery(q,
+      tx.inv, tx.type==='sale'?'فرۆتن':'کڕین', tx.payMethod==='credit'?'قەرز':'نەقد',
+      tx.personName, tx.personPhone, tx.employee, tx.date, tx.time,
+      tx.driverName, tx.driverPhone, tx.truckPlate, tx.workersName, tx.workersFee, tx.total,
+      ...(tx.items||[]).flatMap(i => [i.tireName, i.brand, i.size, i.ply, i.origin, i.tread, i.vehicle, i.dot])
+    );
+  }
+  function expMatches(e, q){
+    return matchesQuery(q, e.title, e.category, e.period==='monthly'?'هەیڤانە':'رۆژانە', e.amount, e.date, e.notes, e.employee);
+  }
+  function personMatches(p, q){
+    return matchesQuery(q, p.name, p.phone, p.role, p.location, p.notes, p.salary);
+  }
+  function trashMatches(t, q){
+    const it = t.item || {};
+    const srcLbl = SEC_MAP[t.from]?.label || t.from || '';
+    return matchesQuery(q, t.label, srcLbl, t.from, t.at, it.name, it.phone, it.brand, it.size, it.ply, it.origin, it.tread, it.dot, it.inv, it.personName, it.title, it.location, it.notes);
+  }
+
+  /* ==================== GLOBAL SEARCH (ALL 10 COLLECTIONS) & NOTIFS ==================== */
+  function openNotifModal(){
+    const alerts = getAlerts();
+    openModal('🔔 ئاگەهداری ('+alerts.length+')', alerts.length===0 ? '<p style="text-align:center;padding:24px;color:var(--olive);font-weight:800">✅ چ ئاگەهداریێن بله‌ز نینن!</p>' :
+      '<div class="grid" style="gap:9px">' + alerts.map(a =>
+        '<div class="card p-3 flex items-center justify-between gap-2" style="background:'+(a.kind==='debt'?(a.overdue?'#FCECEB':'#FEF3C7'):'#FCECEB')+'">'+
+          '<div><div style="font-size:12px;font-weight:900">'+(a.kind==='debt'?'⏱️':'🛞')+' '+esc(a.title)+'</div><div style="font-size:10.5px;color:var(--muted);font-weight:700">'+esc(a.sub)+'</div></div>'+
+          (a.kind==='debt' ? '<button class="btn btn-sm btn-olive" data-pay="'+a.sec+':'+a.id+'">💵 واصل</button>' : '<button class="btn btn-sm btn-blue" data-open-buy="1">+ کڕین</button>')+
+        '</div>'
+      ).join('') + '</div>'
+    );
+  }
+
+  function openGlobalSearch(){
+    openModal('🔍 گەڕانا گشتی د هەمی ١٠ بەشان دا',
+      '<div class="grid" style="gap:10px">'+
+        '<div class="flex items-center gap-2">'+searchInputHTML('gsInput','gsClr','','ناڤ، مۆبایل، تایر، قیاس، DOT، فاکتۆر، خەرجی، سەلکا ژێبرنێ...')+'<span id="gsCnt" class="cnt-pill">0 ئەنجام</span></div>'+
+        '<div id="gsResults" class="grid" style="gap:10px"></div>'+
+      '</div>'
+    );
+    const inp = document.getElementById('gsInput'), box = document.getElementById('gsResults'), cnt = document.getElementById('gsCnt');
+    const run = () => {
+      const q = inp.value;
+      if(!normText(q)){ cnt.textContent = 'بنڤیسە'; box.innerHTML = '<p style="font-size:12px;color:var(--muted);text-align:center;padding:18px">بۆ نموونە: <span class="tag tag-brown">میشلان 315</span> یان <span class="tag tag-brown">38565</span> یان <span class="tag tag-brown">کاروان</span></p>'; return; }
+      const groups = [];
+      const addG = (label, color, items) => { if(items.length) groups.push({ label, color, items }); };
+
+      addG('📥 قەرزێن مە ل سەر خەلکی', '#556B47', DB.receivables.filter(d=>accountMatches('receivables',d,q)).map(d=>({ title:d.name, sub:'ماوە: '+fmtUSD(Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0))), attr:'data-ledger="receivables:'+d.id+'"' })));
+      addG('🏗️ دوکانێن (ساحا بتون)', '#B45309', DB.concrete.filter(d=>accountMatches('concrete',d,q)).map(d=>({ title:d.name, sub:'ماوە: '+fmtUSD(Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0))), attr:'data-ledger="concrete:'+d.id+'"' })));
+      addG('🏢 دەینێن شەریکاتان', '#B5423B', DB.payables.filter(d=>accountMatches('payables',d,q)).map(d=>({ title:d.name, sub:'ماوە: '+fmtUSD(Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0))), attr:'data-ledger="payables:'+d.id+'"' })));
+      addG('🛞 کۆگەها تایران', '#3B6E8C', DB.tires.filter(t=>tireMatches(t,q)).map(t=>({ title:tireLabel(t), sub:fmtQty(t.qty)+(t.dot?' • DOT '+t.dot:''), attr:'data-gs-tire="'+esc(t.brand+' '+t.size)+'"' })));
+      addG('🧾 کڕین و فرۆتن', '#C86428', DB.transactions.filter(tx=>txMatches(tx,q)).map(tx=>({ title:tx.inv+' • '+tx.personName, sub:(tx.type==='sale'?'فرۆتن':'کڕین')+' • '+fmtUSD(tx.total), attr:'data-print-tx="'+tx.id+'"' })));
+      addG('💸 خەرجی', '#2A7B76', DB.expenses.filter(e=>expMatches(e,q)).map(e=>({ title:e.title, sub:e.category+' • '+fmtUSD(e.amount), attr:'data-gs-exp="'+esc(e.title)+'"' })));
+      addG('👥 کڕیار', '#6E4B8A', DB.customers.filter(p=>personMatches(p,q)).map(p=>({ title:p.name, sub:p.phone||p.location||'', attr:'data-gs-pep="customers:'+esc(p.name)+'"' })));
+      addG('🏢 شەریکە', '#6E4B8A', DB.suppliers.filter(p=>personMatches(p,q)).map(p=>({ title:p.name, sub:p.phone||p.location||'', attr:'data-gs-pep="suppliers:'+esc(p.name)+'"' })));
+      addG('🧑‍💼 کارمەند', '#6E4B8A', DB.employees.filter(p=>personMatches(p,q)).map(p=>({ title:p.name, sub:p.role||p.phone||'', attr:'data-gs-pep="employees:'+esc(p.name)+'"' })));
+      addG('🗑️ سەلکا ژێبرنێ', '#7A5C58', DB.trash.filter(t=>trashMatches(t,q)).map(t=>({ title:t.label, sub:(SEC_MAP[t.from]?.short||t.from)+' • '+t.at, attr:'data-gs-trash="'+esc(t.label)+'"' })));
+
+      const total = groups.reduce((s,g)=>s+g.items.length,0);
+      cnt.textContent = total + ' ئەنجام';
+      box.innerHTML = total===0 ? '<p style="font-size:12px;color:var(--muted);text-align:center;padding:18px">چ ئەنجام بو "'+esc(q)+'" نەهاتنە دیتن.</p>' :
+        groups.map(g => '<div><div style="font-size:11px;font-weight:900;color:'+g.color+';margin-bottom:4px">'+g.label+' ('+g.items.length+')</div><div class="grid" style="gap:5px">'+
+          g.items.slice(0,8).map(r => '<div class="card p-3 flex items-center justify-between gap-2" style="cursor:pointer;border-right:3px solid '+g.color+'" '+r.attr+'><strong style="font-size:12px">'+esc(r.title)+'</strong><span style="font-size:10.5px;font-weight:800;color:var(--muted)">'+esc(r.sub)+'</span></div>').join('')+
+        '</div></div>').join('');
+    };
+    inp.addEventListener('input', run);
+    bindClearBtn('gsInput','gsClr', run);
+    setTimeout(()=>inp.focus(), 40);
+    run();
+  }
+
+  /* ==================== TRANSACTION REVERSAL HELPERS (UPGRADE #2) ==================== */
+  function resolveTxTargetSec(tx){
+    if(tx.targetSec && Array.isArray(DB[tx.targetSec])) return tx.targetSec;
+    if(tx.type === 'purchase') return 'payables';
+    const n = normText(tx.personName);
+    if(DB.concrete.some(a => (tx.personId && a.personId===tx.personId) || normText(a.name)===n)) return 'concrete';
+    return 'receivables';
+  }
+
+  function applyTxEffects(tx, direction){
+    // direction: -1 to reverse (on soft-delete), +1 to re-apply (on restore)
+    const isSale = tx.type === 'sale';
+    const stockDeltaSign = isSale ? (-1 * direction) : (1 * direction);
+
+    (tx.items || []).forEach(item => {
+      const qty = Math.max(0, Number(item.qty) || 0);
+      if(qty === 0) return;
+      let tire = DB.tires.find(t => item.tireId && t.id === item.tireId);
+      if(!tire){
+        tire = DB.tires.find(t => normText(t.brand)===normText(item.brand) && normText(t.size)===normText(item.size));
+      }
+      if(tire){
+        tire.qty = Math.max(0, (Number(tire.qty) || 0) + stockDeltaSign * qty);
+      } else if(stockDeltaSign > 0){
+        DB.tires.unshift({
+          id: item.tireId || uid(),
+          brand: item.brand || 'تایر',
+          size: item.size || '',
+          ply: item.ply || '',
+          origin: item.origin || '',
+          tread: item.tread || '',
+          vehicle: item.vehicle || '',
+          dot: item.dot || '',
+          qty: qty,
+          buyPrice: Number(item.unitPrice) || 0,
+          sellPrice: Math.round((Number(item.unitPrice) || 0) * 1.15),
+          photo: item.tirePhoto || makeTireSVG(item.brand || 'Tire', item.size || '', '#3B6E8C')
+        });
+      }
+    });
+
+    if(tx.payMethod === 'credit'){
+      const targetSec = resolveTxTargetSec(tx);
+      const n = normText(tx.personName);
+      let acc = DB[targetSec]?.find(a => (tx.personId && a.personId===tx.personId) || normText(a.name)===n);
+      if(acc){
+        acc.total = Math.max(0, (Number(acc.total) || 0) + direction * (Number(tx.total) || 0));
+      } else if(direction > 0){
+        acc = findOrCreateAccount(targetSec, { id:tx.personId||'', name:tx.personName, phone:tx.personPhone||'' });
+        acc.total = (Number(acc.total) || 0) + (Number(tx.total) || 0);
+      }
+      return targetSec;
+    }
+    return tx.targetSec || resolveTxTargetSec(tx);
+  }
+
+  function softDelete(col, id, label){
+    const isTx = col === 'transactions';
+    const msg = isTx
+      ? 'دڵنیایت تە دڤێت فاکتۆرا "'+label+'" ژێببەی؟ کۆگەهـ و قەرز دێ ب ئۆتۆماتیکی زڤڕنە بارێ بەرێ.'
+      : 'دڵنیایت تە دڤێت "'+label+'" بڤەگوهێزی بو سەلکا ژێبرنێ؟';
+    askConfirm('ژێبرن', msg, () => {
+      const idx = DB[col].findIndex(x=>x.id===id); if(idx===-1) return;
+      const [item] = DB[col].splice(idx,1);
+      const entry = { tid:uid(), from:col, label, at:todayISO()+' '+nowHHMM(), item };
+      if(isTx){
+        entry.targetSec = applyTxEffects(item, -1);
+        entry.reversed = true;
+        saveDB('tires');
+        if(item.payMethod === 'credit' && entry.targetSec) saveDB(entry.targetSec);
+      }
+      DB.trash.unshift(entry);
+      saveDB(col); render();
+      toast(isTx ? 'فاکتۆر چوو سەلکا ژێبرنێ و کۆگەهـ/قەرز هاتە زڤڕاندن ✓' : 'چوو ناڤ سەلکا ژێبرنێ','info');
+    });
+  }
+
+  function calcStats(){
+    const recRem = DB.receivables.reduce((s,d)=>s+Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0)),0);
+    const conRem = DB.concrete.reduce((s,d)=>s+Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0)),0);
+    const payRem = DB.payables.reduce((s,d)=>s+Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0)),0);
+    const invPcs = DB.tires.reduce((s,t)=>s+(Number(t.qty)||0),0);
+    const rev = DB.transactions.filter(t=>t.type==='sale').reduce((s,t)=>s+(Number(t.total)||0),0);
+    const pur = DB.transactions.filter(t=>t.type==='purchase').reduce((s,t)=>s+(Number(t.total)||0),0);
+    const exp = DB.expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
+    return { recRem, conRem, allRecRem:recRem+conRem, payRem, invPcs, rev, pur, exp, profit:rev-pur-exp };
+  }
+
+  function render(){
+    const el = document.getElementById('app'); if(!el) return;
+    try{
+      if(currentView==='dashboard') renderDashboard(el);
+      else if(currentView==='receivables') renderAccounts(el,'receivables');
+      else if(currentView==='concrete') renderAccounts(el,'concrete');
+      else if(currentView==='payables') renderAccounts(el,'payables');
+      else if(currentView==='deadlines') renderDeadlines(el);
+      else if(currentView==='tires') renderTires(el);
+      else if(currentView==='warehouses') renderWarehouses(el);
+      else if(currentView==='transactions') renderTransactions(el);
+      else if(currentView==='expenses') renderExpenses(el);
+      else if(currentView==='people') renderPeople(el);
+      else if(currentView==='reports') renderReports(el);
+      else if(currentView==='trash') renderTrash(el);
+      else if(currentView==='backup') renderBackup(el);
+      updateNotifDot();
+    }catch(err){
+      el.innerHTML = '<div class="card p-5" style="color:var(--red);font-weight:800">ئاریشەیەک چێبوو: '+esc(err.message)+'</div>';
+    }
+  }
+
+  /* ==================== 1. DASHBOARD (UPGRADE #4: NET PROFIT KPI) ==================== */
+  function renderDashboard(el){
+    const f = calcStats(), alerts = getAlerts(), recentTx = DB.transactions.slice(0,5), topDebts = getAllOpenDebts().slice(0,5), sh = DB.settings?.shop || {};
+    const profitColor = f.profit >= 0 ? 'var(--olive)' : 'var(--red)';
+    el.innerHTML = `
+      <div class="banner" style="background:linear-gradient(135deg,#3A2414,#6B4423)">
+        <div>
+          <div style="font-size:16.5px;font-weight:900">${esc(sh.name || 'دکانا تایرا')} ($) 🛞</div>
+          <div style="font-size:11px;opacity:.92;margin-top:2px">${[sh.address, sh.phone ? '📞 '+sh.phone : '', 'USD ($)'].filter(Boolean).join(' • ')}</div>
+        </div>
+        <div class="h-scroll">
+          <button class="btn btn-sm btn-olive" data-open-sale="1">+ فرۆتن</button>
+          <button class="btn btn-sm btn-blue" data-open-buy="1">+ کڕین</button>
+          <button class="btn btn-sm btn-orange" data-add-acc="receivables">+ قەرز</button>
+          <button class="btn btn-sm btn-beton" data-add-acc="concrete">+ ساحا بتون</button>
+          <button class="btn btn-sm btn-teal" id="dashAddExp">+ خەرجی</button>
+        </div>
+      </div>
+
+      <div class="grid g-5">
+        <div class="kpi" style="border-right-color:${profitColor}" data-go="reports">
+          <div class="kpi-lbl">💰 قازانجی سافی</div>
+          <div class="kpi-val ltr" style="color:${profitColor}">${fmtUSD(f.profit)}</div>
+          <div class="kpi-sub">فرۆتن - کڕین - خەرجی</div>
+        </div>
+        <div class="kpi" style="border-right-color:var(--olive)" data-go="receivables"><div class="kpi-lbl">📥 کۆی قەرزێن مە (گشتی)</div><div class="kpi-val ltr" style="color:var(--olive)">${fmtUSD(f.allRecRem)}</div></div>
+        <div class="kpi" style="border-right-color:#B45309" data-go="concrete"><div class="kpi-lbl">🏗️ دوکانێن ساحا بتون</div><div class="kpi-val ltr" style="color:#B45309">${fmtUSD(f.conRem)}</div></div>
+        <div class="kpi" style="border-right-color:var(--red)" data-go="payables"><div class="kpi-lbl">🏢 دەینێن شەریکاتان</div><div class="kpi-val ltr" style="color:var(--red)">${fmtUSD(f.payRem)}</div></div>
+        <div class="kpi" style="border-right-color:var(--blue)" data-go="tires"><div class="kpi-lbl">🛞 تایرێن د کۆگەهێ دا</div><div class="kpi-val" style="font-size:14px;color:var(--blue)">${fmtQty(f.invPcs)}</div></div>
+      </div>
+
+      ${alerts.length ? `
+        <div class="card p-4" style="border-right:4px solid var(--red)">
+          <div class="flex items-center justify-between mb-2">
+            <h3 style="font-size:13px;font-weight:900;color:var(--red)">🔔 ئاگەهداریێن چالاک (${alerts.length})</h3>
+            <button data-go="deadlines" style="font-size:11px;font-weight:800;color:#DC2626">⏰ وادێ قەرزداران ←</button>
+          </div>
+          <div class="grid md-2" style="gap:8px">
+            ${alerts.slice(0,4).map(a=>`
+              <div class="p-3 flex items-center justify-between gap-2" style="border-radius:10px;background:${a.kind==='debt'?(a.overdue?'#FCECEB':'#FEF3C7'):'#FCECEB'}">
+                <div><div style="font-size:11.5px;font-weight:900">${a.kind==='debt'?'⏱️':'🛞'} ${esc(a.title)}</div><div style="font-size:10.5px;color:var(--muted);font-weight:700">${esc(a.sub)}</div></div>
+                ${a.kind==='debt' ? `<button class="btn btn-sm btn-olive" data-pay="${a.sec}:${a.id}">واصل</button>` : `<button class="btn btn-sm btn-blue" data-go="tires">کۆگەهـ</button>`}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="grid lg-2">
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-2" style="padding-bottom:7px;border-bottom:1px solid var(--border)">
+            <h3 style="font-size:13px;font-weight:900">🧾 دویماهی فاکتۆر</h3>
+            <button data-go="transactions" style="font-size:11px;font-weight:800;color:var(--brown)">هەمی ←</button>
+          </div>
+          ${recentTx.length===0 ? `<p style="text-align:center;padding:16px;font-size:12px;color:var(--muted)">چ فاکتۆر نینن.</p>` : recentTx.map(tx=>`
+            <div class="flex items-center justify-between gap-2" style="padding:7px 0;border-bottom:1px solid var(--border)">
+              <div class="flex items-center gap-2" style="min-width:0">
+                ${tx.items[0]?.tirePhoto ? `<img src="${tx.items[0].tirePhoto}" data-zoom="${tx.items[0].tirePhoto}" class="tire-thumb" style="width:38px;height:38px">` : `<div class="tire-thumb" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center">🛞</div>`}
+                <div style="min-width:0"><div style="font-size:11.5px;font-weight:900">${esc(tx.inv)} • ${esc(tx.personName)}</div><div style="font-size:10px;color:var(--muted);font-weight:700">${tx.items.length} جۆر تایر • <span class="ltr">${esc(tx.date)}</span></div></div>
+              </div>
+              <div class="ltr" style="font-size:12.5px;font-weight:900;color:${tx.type==='sale'?'var(--olive)':'var(--red)'}">${fmtUSD(tx.total)}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-2" style="padding-bottom:7px;border-bottom:1px solid var(--border)">
+            <h3 style="font-size:13px;font-weight:900">📥 قەرز و دەینێن سەرەکی</h3>
+            <button data-go="deadlines" style="font-size:11px;font-weight:800;color:var(--olive)">وادە ←</button>
+          </div>
+          ${topDebts.length===0 ? `<p style="text-align:center;padding:16px;font-size:12px;color:var(--muted)">چ قەرز نینن.</p>` : topDebts.map(x=>`
+            <div class="flex items-center justify-between gap-2" style="padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer" data-ledger="${x.sec}:${x.d.id}">
+              <div><div style="font-size:12px;font-weight:900">${x.sec==='concrete'?'<span class="tag tag-amber">🏗️ بتون</span> ':(x.sec==='payables'?'<span class="tag tag-red">🏢 شەریکە</span> ':'')}${esc(x.d.name)}</div><div style="font-size:10px;color:var(--muted)">${esc(x.due.label)}</div></div>
+              <div class="ltr" style="font-size:12.5px;font-weight:900;color:var(--red)">${fmtUSD(x.rem)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    document.getElementById('dashAddExp')?.addEventListener('click', () => openExpenseModal());
+  }
+
+  /* ==================== ACCOUNTS HELPERS ==================== */
+  function findOrCreatePerson(col, name, phone, photo, location, mapUrl){
+    const n = normText(name);
+    let p = DB[col].find(x => normText(x.name) === n);
+    if(!p){ p = { id:uid(), name:name.trim(), phone:(phone||'').trim(), photo:photo||'', location:(location||'').trim(), mapUrl:(mapUrl||'').trim(), notes:'' }; DB[col].unshift(p); }
+    else { if(phone && !p.phone) p.phone=phone.trim(); if(photo) p.photo=photo; if(location) p.location=location.trim(); if(mapUrl) p.mapUrl=mapUrl.trim(); }
+    return p;
+  }
+  function findOrCreateAccount(sec, person){
+    let acc = DB[sec].find(a => (person.id && a.personId===person.id) || normText(a.name)===normText(person.name));
+    if(!acc){ acc = { id:uid(), personId:person.id||'', name:person.name, phone:person.phone||'', accountPhoto:person.photo||'', tirePhoto:'', location:person.location||'', mapUrl:person.mapUrl||'', tireInfo:null, total:0, paid:0, plan:'grace', graceDays:0, graceStart:todayISO(), dueDate:'', monthlyAmount:0, dueDay:1, notes:'', payments:[] }; DB[sec].unshift(acc); }
+    return acc;
+  }
+  function getAccountTxs(sec, acc){
+    const type = sec==='payables' ? 'purchase' : 'sale', n = normText(acc.name);
+    return DB.transactions.filter(t => t.type===type && ((acc.personId && t.personId===acc.personId) || normText(t.personName)===n));
+  }
+
+  /* ==================== 2, 3, 5. RECEIVABLES, CONCRETE & PAYABLES ==================== */
+  function renderAccounts(el, sec){
+    const isRec = sec==='receivables', isCon = sec==='concrete', isDeb = isRec || isCon;
+    const st = UI[sec], list = DB[sec];
+    const tot = list.reduce((s,d)=>s+(Number(d.total)||0),0), paid = list.reduce((s,d)=>s+(Number(d.paid)||0),0), rem = list.reduce((s,d)=>s+Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0)),0);
+    const openCnt = list.filter(d=>Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0))>0).length;
+    const urgentCnt = list.filter(d=>{ const remD=Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0)); if(remD<=0) return false; const du=getDueInfo(d); return du.urgent||du.overdue; }).length;
+    const grad = isCon ? '#78350F,#B45309' : (isRec ? '#3B4D30,#556B47' : '#8B2C26,#B5423B');
+    const title = isCon ? '🏗️ دوکانێن (ساحا بتون) ('+list.length+')' : (isRec ? '📥 قەرزێن مە ل سەر خەلکی' : '🏢 دەینێن شەریکاتان ل سەر مە');
+    const btnCol = isCon ? '#B45309' : (isRec ? 'var(--olive)' : 'var(--red)');
+    const bCol = isCon ? '#B45309' : (isRec ? 'var(--olive)' : 'var(--red)');
+
+    el.innerHTML = `
+      <div class="banner" style="background:linear-gradient(135deg,${grad})">
+        <div>
+          <div style="font-size:15.5px;font-weight:900">${title}</div>
+          <div style="font-size:11px;opacity:.92;margin-top:2px">گشتی: <span class="ltr">${fmtUSD(tot)}</span> • واصل: <span class="ltr">${fmtUSD(paid)}</span> • ماوە: <span class="ltr">${fmtUSD(rem)}</span></div>
+        </div>
+        <div class="h-scroll">
+          <button id="copySecBtn" class="btn btn-sm" style="background:rgba(255,255,255,.18);color:#fff">📋 کۆپی</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.35)" data-add-acc="${sec}">${isCon?'+ دوکانا بتون':(isRec?'+ قەرزێ نوی':'+ دەینێ نوی')}</button>
+          <button class="btn btn-sm" style="background:#fff;color:${btnCol}" ${isDeb?'data-open-sale="1"':'data-open-buy="1"'}>+ فاکتۆرا نوی</button>
+        </div>
+      </div>
+
+      <div class="card p-3 grid" style="gap:8px">
+        <div class="flex flex-wrap items-center gap-2">
+          ${searchInputHTML('accQ','accClr',st.q,'🔍 گەڕان ب ناڤ، مۆبایل، لۆکەیشن، تایر، DOT، فاکتۆر...')}
+          <select id="accFilt" class="input" style="width:auto">
+            <option value="all" ${st.filter==='all'?'selected':''}>هەمی</option>
+            <option value="open" ${st.filter==='open'?'selected':''}>ماوی</option>
+            <option value="paid" ${st.filter==='paid'?'selected':''}>خلاس بوو</option>
+            <option value="urgent" ${st.filter==='urgent'?'selected':''}>درەنگکەفتی / نێزیک</option>
+          </select>
+          <button id="accResetBtn" class="btn btn-sm btn-sand">↺</button>
+          <span id="accCnt" class="cnt-pill"></span>
+        </div>
+        <div class="grid md-3 lg-3" style="gap:6px">
+          <select id="accBrand" class="input"><option value="all">هەمی براند</option>${BRANDS.map(c=>`<option value="${c}" ${st.brand===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="accSize" class="input"><option value="all">هەمی قیاس</option>${SIZES.map(c=>`<option value="${c}" ${st.size===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="accPly" class="input"><option value="all">هەمی قاط</option>${PLYS.map(c=>`<option value="${c}" ${st.ply===c?'selected':''}>${c} قاط</option>`).join('')}</select>
+          <select id="accOrig" class="input"><option value="all">هەمی وەلات</option>${ORIGINS.map(c=>`<option value="${c}" ${st.origin===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="accTread" class="input"><option value="all">هەمی نەخش</option>${TREADS.map(c=>`<option value="${c}" ${st.tread===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="accVeh" class="input"><option value="all">هەمی ئۆتۆمبێل</option>${VEHICLES.map(c=>`<option value="${c}" ${st.vehicle===c?'selected':''}>${c}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div id="accBox" class="grid md-2 lg-3"></div>
+    `;
+    document.getElementById('accQ').addEventListener('input', e => { UI[sec].q=e.target.value; renderAccountCards(sec); });
+    bindClearBtn('accQ','accClr', () => { UI[sec].q=''; renderAccountCards(sec); });
+    document.getElementById('accFilt').addEventListener('change', e => { UI[sec].filter=e.target.value; renderAccountCards(sec); });
+    ['accBrand:brand','accSize:size','accPly:ply','accOrig:origin','accTread:tread','accVeh:vehicle'].forEach(p=>{ const [id,k]=p.split(':'); document.getElementById(id).addEventListener('change',e=>{ UI[sec][k]=e.target.value; renderAccountCards(sec); }); });
+    document.getElementById('accResetBtn').addEventListener('click', ()=>{ UI[sec]={q:'',filter:'all',brand:'all',size:'all',ply:'all',origin:'all',tread:'all',vehicle:'all'}; renderAccounts(el,sec); });
+    document.getElementById('copySecBtn').addEventListener('click', () => copyText(SEC_MAP[sec].label+'\n'+DB[sec].map(d=>'- '+d.name+': ماوە '+fmtUSD(Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0)))).join('\n')));
+    renderAccountCards(sec);
+  }
+
+  function renderAccountCards(sec){
+    const box = document.getElementById('accBox'), cnt = document.getElementById('accCnt'); if(!box) return;
+    const isRec = sec==='receivables', isCon = sec==='concrete', isDeb = isRec || isCon;
+    const st = UI[sec], totalAll = DB[sec].length;
+    const list = DB[sec].filter(d => {
+      const rem = Math.max(0,(Number(d.total)||0)-(Number(d.paid)||0));
+      if(st.filter==='open' && rem<=0) return false;
+      if(st.filter==='paid' && rem>0) return false;
+      if(st.filter==='urgent'){ const du=getDueInfo(d); if(!(du.urgent||du.overdue)) return false; }
+
+      const hasTireFilter = st.brand!=='all'||st.size!=='all'||st.ply!=='all'||st.origin!=='all'||st.tread!=='all'||st.vehicle!=='all';
+      if(hasTireFilter){
+        const txs = getAccountTxs(sec, d);
+        const specs = [];
+        if(d.tireInfo) specs.push(d.tireInfo);
+        txs.forEach(tx => (tx.items||[]).forEach(i => specs.push(i)));
+        const matchSpec = specs.some(s =>
+          (st.brand==='all'||s.brand===st.brand) &&
+          (st.size==='all'||s.size===st.size) &&
+          (st.ply==='all'||String(s.ply)===st.ply) &&
+          (st.origin==='all'||s.origin===st.origin) &&
+          (st.tread==='all'||s.tread===st.tread) &&
+          (st.vehicle==='all'||s.vehicle===st.vehicle)
+        );
+        if(!matchSpec) return false;
+      }
+
+      return accountMatches(sec, d, st.q);
+    });
+    if(cnt) cnt.textContent = list.length + ' ئەنجام ژ ' + totalAll;
+    if(list.length===0){ box.innerHTML='<div class="card p-5" style="grid-column:1/-1;text-align:center;font-size:12px;color:var(--muted)">چ تۆمار نەهاتنە دیتن.</div>'; return; }
+    const bCol = isCon?'#B45309':(isRec?'var(--olive)':'var(--red)'), avBg = isCon?'#FEF3C7':(isRec?'#EBF1E7':'#FCECEB');
+    box.innerHTML = list.map(d => {
+      const total=Number(d.total)||0, paid=Number(d.paid)||0, rem=Math.max(0,total-paid), due=getDueInfo(d), txs=getAccountTxs(sec,d);
+      const tPhoto = d.tirePhoto || txs[0]?.items?.[0]?.tirePhoto || '', mapHref = getMapHref(d.location,d.mapUrl), ti = d.tireInfo || null;
+      return `
+        <div class="card p-4" style="border-right:4px solid ${bCol};display:flex;flex-direction:column;gap:9px">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3" style="min-width:0">
+              <div class="avatar-wrap">
+                ${d.accountPhoto?`<img src="${d.accountPhoto}" data-zoom="${d.accountPhoto}" class="avatar">`:`<div class="avatar-ph" data-ledger="${sec}:${d.id}" style="background:${avBg};color:${bCol}">${esc((d.name||'?')[0])}</div>`}
+                <button type="button" class="cam-badge" data-upload-avatar="${sec}:${d.id}" title="گوهۆڕینا وێنێ ئەکاونتی">📷</button>
+              </div>
+              <div style="min-width:0;cursor:pointer" data-ledger="${sec}:${d.id}">
+                <div style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.name)}</div>
+                <div class="ltr" style="font-size:11px;font-weight:800;color:var(--blue)">${d.phone?'📞 '+esc(d.phone):'بێ مۆبایل'}</div>
+                <div style="font-size:10px;color:var(--muted);font-weight:700">${isCon?'🏗️ ساحا بتون • ':''}${txs.length} فاکتۆر</div>
+              </div>
+            </div>
+            ${tPhoto?`<img src="${tPhoto}" data-zoom="${tPhoto}" class="tire-thumb" style="width:42px;height:42px">`:''}
+          </div>
+          ${(d.location||mapHref)?`<div class="flex items-center justify-between gap-2" style="background:#E9F0F4;padding:5px 9px;border-radius:9px;font-size:10.5px;font-weight:800;color:var(--blue)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📍 ${esc(d.location||'لۆکەیشن')}</span>${mapHref?`<a href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-blue" style="padding:2px 7px;font-size:10px">🗺️ نەخشە</a>`:''}</div>`:''}
+          ${ti?`
+            <div style="background:var(--bg);padding:7px;border-radius:10px;border:1px solid var(--border);display:flex;flex-direction:column;gap:5px">
+              <div class="flex items-center justify-between gap-2">
+                <span style="font-size:11.5px;font-weight:900">🛞 ${esc(ti.brand||'تایر')}</span>
+                ${ti.size?`<span class="tag tag-blue ltr">${esc(ti.size)}</span>`:''}
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${ti.ply?`<span class="tag tag-amber">${esc(ti.ply)} قاط</span>`:''}
+                ${ti.origin?`<span class="tag tag-brown">${esc(ti.origin)}</span>`:''}
+                ${ti.tread?`<span class="tag tag-brown">${esc(ti.tread)}</span>`:''}
+                ${ti.vehicle?`<span class="tag tag-brown">${esc(ti.vehicle)}</span>`:''}
+                ${ti.dot?`<span class="tag tag-olive ltr">📅 ${esc(ti.dot)}</span>`:''}
+              </div>
+            </div>
+          `:''}
+          ${rem>0?`<div class="tag ${due.overdue?'tag-red':(due.urgent?'tag-amber':'tag-brown')}" style="padding:4px 8px">⏱️ ${esc(due.label)}</div>`:''}
+          <div class="grid g-3" style="background:var(--sand);padding:8px;border-radius:10px;text-align:center">
+            <div><div style="font-size:9.5px;color:var(--muted)">گشتی</div><div class="ltr" style="font-size:12.5px;font-weight:900">${fmtUSD(total)}</div></div>
+            <div><div style="font-size:9.5px;color:var(--muted)">واصل</div><div class="ltr" style="font-size:12.5px;font-weight:900;color:var(--olive)">${fmtUSD(paid)}</div></div>
+            <div><div style="font-size:9.5px;color:var(--muted)">ماوە</div><div class="ltr" style="font-size:13px;font-weight:900;color:${rem>0?'var(--red)':'var(--olive)'}">${fmtUSD(rem)}</div></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2" style="padding-top:7px;border-top:1px solid var(--border)">
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-sm btn-soft-amber" data-ledger="${sec}:${d.id}">📋 کەشف</button>
+              ${rem>0?`<button class="btn btn-sm ${isDeb?'btn-olive':'btn-red'}" data-pay="${sec}:${d.id}">💵 واصل</button>`:`<span class="tag tag-olive">✓ خلاس بوو</span>`}
+              ${rem>0?`<button class="btn btn-sm btn-soft-blue" data-grace="${sec}:${d.id}">⏱️ مەجال</button>`:''}
+            </div>
+            <div class="flex gap-2">
+              ${d.phone?`<a href="tel:${esc(d.phone)}" class="btn btn-sm btn-soft-olive">📞</a>`:''}
+              <button class="btn btn-sm btn-sand" data-copy-acc="${sec}:${d.id}">📋</button>
+              <button class="btn btn-sm btn-soft-blue" data-edit-acc="${sec}:${d.id}">⚙️</button>
+              <button class="btn btn-sm btn-soft-red" data-del="${sec}:${d.id}">ژێبرن</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* ==================== 4. DEADLINES & NOTIFICATIONS ==================== */
+  function renderDeadlines(el){
+    const all = getAllOpenDebts();
+    const overdue = all.filter(x=>x.due.overdue);
+    const today = all.filter(x=>x.due.daysLeft===0);
+    const soon = all.filter(x=>x.due.daysLeft>0 && x.due.daysLeft<=7);
+    const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    const st = UI.deadlines;
+
+    el.innerHTML = `
+      <div class="banner" style="background:linear-gradient(135deg,#991B1B,#DC2626)">
+        <div>
+          <div style="font-size:15.5px;font-weight:900">⏰ وادێ قەرزداران و نۆتیفیکەیشن</div>
+          <div style="font-size:11px;opacity:.92;margin-top:2px">کۆمکرنا هەمی قەرز و دەینان (قەرزێن مە، ساحا بتون، شەریکە) ب نۆتیفیکەیشنا ئۆتۆماتیکی</div>
+        </div>
+        <div class="h-scroll">
+          ${perm!=='granted'?`<button id="reqNotifBtn" class="btn btn-sm btn-olive">🔔 چالاککرن</button>`:`<span class="tag tag-olive" style="padding:5px 9px">🔔 چالاکە ✓</span>`}
+          <button id="testNotifBtn" class="btn btn-sm" style="background:#fff;color:#DC2626">🔔 تاقیکرن</button>
+        </div>
+      </div>
+      <div class="grid g-4">
+        <div class="kpi" style="border-right-color:var(--red)" data-dl-status="overdue"><div class="kpi-lbl">🔴 درەنگکەفتی</div><div class="kpi-val" style="color:var(--red)">${overdue.length}</div></div>
+        <div class="kpi" style="border-right-color:var(--orange)" data-dl-status="today"><div class="kpi-lbl">🟠 ئەڤرۆ</div><div class="kpi-val" style="color:var(--orange)">${today.length}</div></div>
+        <div class="kpi" style="border-right-color:var(--amber)" data-dl-status="soon"><div class="kpi-lbl">🟡 نێزیک (≤7 رۆژ)</div><div class="kpi-val" style="color:var(--amber)">${soon.length}</div></div>
+        <div class="kpi" style="border-right-color:var(--brown)" data-dl-status="all"><div class="kpi-lbl">📋 هەمی</div><div class="kpi-val">${all.length}</div></div>
+      </div>
+      <div class="card p-3 flex flex-wrap items-center gap-2">
+        ${searchInputHTML('deadQ','deadClr',st.q,'🔍 گەڕان ب ناڤ، مۆبایل، تایر، DOT، فاکتۆر...')}
+        <select id="deadSec" class="input" style="width:auto">
+          <option value="all" ${st.sec==='all'?'selected':''}>هەمی بەش</option>
+          <option value="receivables" ${st.sec==='receivables'?'selected':''}>قەرزێن مە</option>
+          <option value="concrete" ${st.sec==='concrete'?'selected':''}>ساحا بتون</option>
+          <option value="payables" ${st.sec==='payables'?'selected':''}>دەینێن شەریکاتان</option>
+        </select>
+        <select id="deadStatus" class="input" style="width:auto">
+          <option value="all" ${st.status==='all'?'selected':''}>هەمی دۆخ</option>
+          <option value="overdue" ${st.status==='overdue'?'selected':''}>درەنگکەفتی</option>
+          <option value="today" ${st.status==='today'?'selected':''}>ئەڤرۆ</option>
+          <option value="soon" ${st.status==='soon'?'selected':''}>نێزیک ≤7 رۆژ</option>
+          <option value="none" ${st.status==='none'?'selected':''}>بێ وادە</option>
+        </select>
+        <span id="deadCnt" class="cnt-pill"></span>
+      </div>
+      <div id="deadBox" class="grid md-2"></div>
+    `;
+    document.getElementById('reqNotifBtn')?.addEventListener('click', () => {
+      if(!('Notification' in window)) return toast('براوزەر پشتگیریێ ناکەت','error');
+      Notification.requestPermission().then(res => { if(res==='granted'){ playChime(); sendBrowserNotif('🔔 نۆتیفیکەیشن چالاک بوو','سیستەم دێ وادێ قەرزداران ل بیرا تە ئینیت.'); toast('نۆتیفیکەیشن چالاک بوو ✓'); } renderDeadlines(el); });
+    });
+    document.getElementById('testNotifBtn')?.addEventListener('click', () => { playChime(); sendBrowserNotif('⏰ تاقیکرنا نۆتیفیکەیشنێ','دەنگ و نۆتیفیکەیشن ب باشی کاردکەن ✓'); toast('🔔 تاقیکرن سەرکەفتی بوو ✓'); });
+    document.getElementById('deadQ').addEventListener('input', e => { UI.deadlines.q=e.target.value; renderDeadlinesList(); });
+    bindClearBtn('deadQ','deadClr', () => { UI.deadlines.q=''; renderDeadlinesList(); });
+    document.getElementById('deadSec').addEventListener('change', e => { UI.deadlines.sec=e.target.value; renderDeadlinesList(); });
+    document.getElementById('deadStatus').addEventListener('change', e => { UI.deadlines.status=e.target.value; renderDeadlinesList(); });
+    renderDeadlinesList();
+  }
+
+  function renderDeadlinesList(){
+    const box = document.getElementById('deadBox'), cnt = document.getElementById('deadCnt'); if(!box) return;
+    const all = getAllOpenDebts(), st = UI.deadlines;
+    const list = all.filter(x => {
+      if(st.sec!=='all' && x.sec!==st.sec) return false;
+      if(st.status==='overdue' && !x.due.overdue) return false;
+      if(st.status==='today' && x.due.daysLeft!==0) return false;
+      if(st.status==='soon' && !(x.due.daysLeft>=0 && x.due.daysLeft<=7)) return false;
+      if(st.status==='none' && x.due.hasDue) return false;
+      return accountMatches(x.sec, x.d, st.q);
+    });
+    if(cnt) cnt.textContent = list.length + ' ئەنجام ژ ' + all.length;
+    if(list.length===0){ box.innerHTML='<div class="card p-5" style="grid-column:1/-1;text-align:center;color:var(--muted)">چ قەرزدار د ڤێ لیستێ دا نینن.</div>'; return; }
+    const shopName = DB.settings?.shop?.name || 'دکانا تایرا';
+    box.innerHTML = list.map(x => {
+      const { sec, d, rem, due } = x;
+      const isCon = sec==='concrete', isPay = sec==='payables';
+      const col = due.overdue?'var(--red)':(due.daysLeft<=3?'var(--orange)':(due.daysLeft<=7?'var(--amber)':'var(--olive)'));
+      const waPhone = (d.phone||'').replace(/[^0-9]/g,'');
+      const waMsg = encodeURIComponent('سلاڤ بەڕێز '+d.name+'، بیرئانینەک ژ '+shopName+' بو قەرزێ تە ب بڕێ '+fmtUSD(rem)+' ('+due.label+'). سوپاس.');
+      return `
+        <div class="card p-4" style="border-right:4px solid ${col};display:flex;flex-direction:column;gap:9px">
+          <div class="flex items-center justify-between gap-2">
+            <div><div style="font-size:14px;font-weight:900;cursor:pointer" data-ledger="${sec}:${d.id}">${esc(d.name)}</div>
+              <div class="flex flex-wrap gap-2 mt-1">
+                <span class="tag ${isCon?'tag-amber':(isPay?'tag-red':'tag-olive')}">${isCon?'🏗️ ساحا بتون':(isPay?'🏢 شەریکە':'📥 قەرزێن مە')}</span>
+                <span class="tag ${due.overdue?'tag-red':(due.urgent?'tag-amber':'tag-brown')}">⏱️ ${esc(due.label)}</span>
+              </div>
+            </div>
+            <div class="ltr" style="font-size:15px;font-weight:900;color:var(--red)">${fmtUSD(rem)}</div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2" style="padding-top:7px;border-top:1px solid var(--border)">
+            <div class="flex gap-2"><button class="btn btn-sm btn-olive" data-pay="${sec}:${d.id}">💵 واصلکرن</button><button class="btn btn-sm btn-soft-blue" data-grace="${sec}:${d.id}">⏱️ مەجال</button></div>
+            <div class="flex gap-2">${d.phone?`<a href="tel:${esc(d.phone)}" class="btn btn-sm btn-soft-olive">📞</a>`:''}${waPhone?`<a href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-soft-olive">💬 واتساپ</a>`:''}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openGraceModal(sec, accId){
+    const acc = DB[sec]?.find(x=>x.id===accId); if(!acc) return;
+    openModal('⏱️ دانانا مەجالی ب رۆژان - '+acc.name, `
+      <div class="grid" style="gap:11px">
+        <div class="flex flex-wrap gap-2">${[3,5,7,10,15,30].map(n=>`<button type="button" class="btn btn-soft-amber g-preset" data-days="${n}">${n} رۆژ</button>`).join('')}</div>
+        <form id="graceForm" class="grid" style="gap:10px">
+          <div><label class="label">ژمارا رۆژێن مەجالی *</label><input id="graceDaysIn" type="number" min="1" value="${acc.graceDays||5}" required class="input ltr"><div id="graceCalcDate" class="tag tag-olive mt-1"></div></div>
+          <div class="flex gap-2" style="justify-content:flex-end"><button type="button" id="graceCancel" class="btn btn-sand">هەلوەشاندنەوە</button><button type="submit" class="btn btn-olive">خەزنکرنا مەجالی ✓</button></div>
+        </form>
+      </div>
+    `);
+    document.getElementById('graceCancel').addEventListener('click', closeModal);
+    const upd = () => { const d=Math.max(1,Number(document.getElementById('graceDaysIn').value)||1); document.getElementById('graceCalcDate').textContent='📅 بەروارا دیارکری: '+addDaysISO(d); };
+    document.getElementById('graceDaysIn').addEventListener('input', upd);
+    document.querySelectorAll('.g-preset').forEach(b=>b.addEventListener('click',()=>{ document.getElementById('graceDaysIn').value=b.dataset.days; upd(); }));
+    upd();
+    document.getElementById('graceForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const days = Math.max(1,Number(document.getElementById('graceDaysIn').value)||1);
+      acc.plan='grace'; acc.graceDays=days; acc.graceStart=todayISO(); acc.dueDate=addDaysISO(days);
+      saveDB(sec); closeModal(); render(); toast('مەجالێ '+days+' رۆژان هاتە دانان ✓');
+    });
+  }
+
+  /* ==================== LEDGER, EDIT & PAY MODALS ==================== */
+  function openLedgerModal(sec, accId){
+    const acc = DB[sec]?.find(x=>x.id===accId); if(!acc) return;
+    const txs = getAccountTxs(sec,acc), total=Number(acc.total)||0, paid=Number(acc.paid)||0, rem=Math.max(0,total-paid), sh=DB.settings?.shop||{};
+    openModal('📋 کەشفێ حیسابێ - '+acc.name, `
+      <div id="printArea" class="grid" style="gap:11px">
+        <div class="flex justify-between items-center" style="border-bottom:2px solid var(--brown);padding-bottom:8px">
+          <div><div style="font-size:15px;font-weight:900;color:var(--brown)">🏪 ${esc(sh.name||'دکانا تایرا')}</div><div style="font-size:10.5px;color:var(--muted)">${[sh.address,sh.phone].filter(Boolean).join(' • ')}</div></div>
+          <div class="ltr" style="font-size:11px;font-weight:800">📅 ${todayISO()}</div>
+        </div>
+        <div class="flex justify-between items-center"><div><div style="font-size:14.5px;font-weight:900">${esc(acc.name)}</div><div class="ltr" style="font-size:11px;color:var(--blue)">${esc(acc.phone||'-')}</div></div><button id="printLedBtn" class="btn btn-sm btn-soft-amber no-print">🖨️ چاپ</button></div>
+        <div class="grid g-3" style="text-align:center">
+          <div class="p-3" style="background:var(--sand);border-radius:10px"><div style="font-size:10px">گشتی</div><div class="ltr" style="font-weight:900">${fmtUSD(total)}</div></div>
+          <div class="p-3" style="background:#EBF1E7;border-radius:10px"><div style="font-size:10px">واصل</div><div class="ltr" style="font-weight:900;color:var(--olive)">${fmtUSD(paid)}</div></div>
+          <div class="p-3" style="background:#FCECEB;border-radius:10px"><div style="font-size:10px">ماوە</div><div class="ltr" style="font-weight:900;color:var(--red)">${fmtUSD(rem)}</div></div>
+        </div>
+        ${acc.tireInfo?`<div class="p-3" style="background:#FBF2E3;border-radius:10px;font-size:11.5px;font-weight:800">🛞 ${esc(tireLabel(acc.tireInfo))} ${acc.tireInfo.dot?'• DOT: '+esc(acc.tireInfo.dot):''}</div>`:''}
+        <div><strong style="font-size:12px">فاکتۆر (${txs.length})</strong>${txs.map(tx=>`<div class="p-2 mt-1" style="background:var(--bg);border:1px solid var(--border);border-radius:9px;font-size:11px"><strong>${esc(tx.inv)}</strong> • ${esc(tx.date)} — <span class="ltr" style="color:var(--olive)">${fmtUSD(tx.total)}</span></div>`).join('')}</div>
+        <div><strong style="font-size:12px">مێژوویا پارەدانێ (${(acc.payments||[]).length})</strong>${(acc.payments||[]).map(p=>`<div class="p-2 mt-1 flex justify-between" style="background:#EBF1E7;border-radius:9px;font-size:11px"><span>+${fmtUSD(p.amount)} • ${esc(p.employee||'-')}</span><span class="ltr">${esc(p.date)}</span></div>`).join('')}</div>
+      </div>
+    `);
+    document.getElementById('printLedBtn')?.addEventListener('click', () => window.print());
+  }
+
+  function openAccountEditModal(sec, accId){
+    const acc = accId ? DB[sec].find(x=>x.id===accId) : null;
+    let photo = acc?.accountPhoto || ''; const ti = acc?.tireInfo || {}, isRec = sec==='receivables', isCon = sec==='concrete', isDeb = isRec||isCon;
+    openModal(acc?'⚙️ دەستکاریا حیسابی':(isCon?'+ دوکانا بتون':(isRec?'+ قەرزێ نوی':'+ دەینێ شەریکێ')), `
+      <form id="accEditForm" class="grid" style="gap:10px">
+        <div class="grid md-2"><input name="name" required value="${esc(acc?.name||'')}" placeholder="ناڤ *" class="input"><input name="phone" value="${esc(acc?.phone||'')}" placeholder="مۆبایل" class="input ltr"></div>
+        <div class="grid g-2"><input name="total" type="number" step="0.01" required value="${acc?acc.total:''}" placeholder="کۆی گشتی ($) *" class="input ltr"><input name="paid" type="number" step="0.01" value="${acc?acc.paid:0}" placeholder="واصلکری ($)" class="input ltr"></div>
+        <div class="grid md-2"><input name="location" value="${esc(acc?.location||'')}" placeholder="📍 لۆکەیشن..." class="input"><input name="mapUrl" value="${esc(acc?.mapUrl||'')}" placeholder="لینکا نەخشێ..." class="input ltr"></div>
+        <div class="p-3 grid" style="gap:7px;background:var(--bg);border:1px solid var(--border);border-radius:10px">
+          <div style="font-size:11.5px;font-weight:900;color:var(--blue)">🛞 زانیاریێن تایرێ (ئیختیاری)</div>
+          <div class="grid md-2">${selectCustomHTML('ae_brand','براند',BRANDS,ti.brand||'','')}${selectCustomHTML('ae_size','قیاس',SIZES,ti.size||'','')}</div>
+          <div class="grid md-3">${selectCustomHTML('ae_ply','قاط',PLYS,ti.ply||'','')}${selectCustomHTML('ae_origin','وەلات',ORIGINS,ti.origin||'','')}${selectCustomHTML('ae_tread','نەخش',TREADS,ti.tread||'','')}</div>
+          <div class="grid md-3">${selectCustomHTML('ae_veh','ئۆتۆمبێل',VEHICLES,ti.vehicle||'','')}<div><label class="label">یەکە</label><select id="ae_unit" class="input"><option value="pair" ${ti.unit==='pair'?'selected':''}>جوت (×2)</option><option value="piece" ${ti.unit==='piece'?'selected':''}>تاک (×1)</option></select></div><div><label class="label">تاريخا تایرێ (DOT)</label><input id="ae_dot" value="${esc(ti.dot||'')}" placeholder="2026/04" class="input ltr"></div></div>
+        </div>
+        <div class="grid g-2"><div><label class="label">⏱️ مەجال (رۆژ)</label><input id="aeGrace" name="graceDays" type="number" min="0" value="${acc?.graceDays||''}" class="input ltr"></div><div><label class="label">بەروارا دویماهیێ</label><input id="aeDue" name="dueDate" type="date" value="${acc?.dueDate||''}" class="input"></div></div>
+        <div><label class="label">تێبینی</label><input name="notes" value="${esc(acc?.notes||'')}" class="input"></div>
+        <div><label class="label">📷 وێنێ ئەکاونتی</label><input id="aePhotoIn" type="file" accept="image/*" style="font-size:11px"></div>
+        <div class="flex gap-2" style="justify-content:flex-end"><button type="button" id="aeCancel" class="btn btn-sand">هەلوەشاندنەوە</button><button type="submit" class="btn ${isDeb?'btn-olive':'btn-red'}">خەزنکرن ✓</button></div>
+      </form>
+    `);
+    document.getElementById('aeCancel').addEventListener('click', closeModal);
+    document.getElementById('aePhotoIn').addEventListener('change', e => compressImage(e.target.files[0], b => { photo=b; }));
+    document.getElementById('aeGrace')?.addEventListener('input', e => { const d=Number(e.target.value)||0; if(d>0) document.getElementById('aeDue').value=addDaysISO(d); });
+    document.getElementById('accEditForm').addEventListener('submit', e => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      const name=fd.get('name').trim(), phone=fd.get('phone').trim(), location=fd.get('location').trim(), mapUrl=fd.get('mapUrl').trim(), notes=fd.get('notes').trim();
+      const total=Math.max(0,Number(fd.get('total'))||0), paid=Math.max(0,Number(fd.get('paid'))||0);
+      const tBrand=readCustomSel('ae_brand'), tSize=readCustomSel('ae_size'), tPly=readCustomSel('ae_ply'), tOrigin=readCustomSel('ae_origin'), tTread=readCustomSel('ae_tread'), tVeh=readCustomSel('ae_veh'), tDot=(document.getElementById('ae_dot')?.value||'').trim();
+      const tireInfo = (tBrand||tSize||tPly||tOrigin||tTread||tVeh||tDot) ? { brand:tBrand,size:tSize,ply:tPly,origin:tOrigin,tread:tTread,vehicle:tVeh,unit:document.getElementById('ae_unit')?.value||'pair',dot:tDot } : null;
+      const gDays=Number(fd.get('graceDays'))||0, dueDate=fd.get('dueDate')||(gDays>0?addDaysISO(gDays):'');
+      if(acc){ acc.name=name; acc.phone=phone; acc.location=location; acc.mapUrl=mapUrl; acc.notes=notes; acc.total=total; acc.paid=paid; acc.accountPhoto=photo; acc.tireInfo=tireInfo; acc.plan='grace'; acc.graceDays=gDays; acc.dueDate=dueDate; }
+      else { const person=isCon?{id:'',name,phone,photo,location,mapUrl}:findOrCreatePerson(isRec?'customers':'suppliers',name,phone,photo,location,mapUrl); const a=findOrCreateAccount(sec,person); a.total+=total; a.paid+=paid; a.location=location; a.mapUrl=mapUrl; a.notes=notes; if(photo) a.accountPhoto=photo; if(tireInfo) a.tireInfo=tireInfo; a.plan='grace'; a.graceDays=gDays; a.graceStart=todayISO(); a.dueDate=dueDate; }
+      saveDB(sec); closeModal(); render(); toast('حیساب هاتە خەزنکرن ✓');
+    });
+  }
+
+  function openPayModal(sec, accId){
+    const acc = DB[sec]?.find(x=>x.id===accId); if(!acc) return;
+    const rem = Math.max(0,(Number(acc.total)||0)-(Number(acc.paid)||0));
+    openModal('💵 واصلکرنا پارەی - '+acc.name, `
+      <form id="payForm" class="grid" style="gap:10px">
+        <div class="p-3 flex justify-between" style="background:#FCECEB;border-radius:10px;font-weight:900"><span>ماوێ قەرزی:</span><span class="ltr" style="color:var(--red)">${fmtUSD(rem)}</span></div>
+        <input name="amount" type="number" step="0.01" min="0.01" required autofocus placeholder="بڕێ پارەی ($) *" class="input ltr">
+        <select name="employee" class="input">${DB.employees.map(e=>`<option value="${esc(e.name)}">${esc(e.name)}</option>`).join('')}</select>
+        <input name="note" placeholder="تێبینی" class="input">
+        <div class="flex gap-2" style="justify-content:flex-end"><button type="button" id="payCancel" class="btn btn-sand">هەلوەشاندنەوە</button><button type="submit" class="btn btn-olive">تۆمارکرن ✓</button></div>
+      </form>
+    `);
+    document.getElementById('payCancel').addEventListener('click', closeModal);
+    document.getElementById('payForm').addEventListener('submit', e => {
+      e.preventDefault(); const fd = new FormData(e.target), amt = Number(fd.get('amount'))||0; if(amt<=0) return;
+      acc.paid = (Number(acc.paid)||0) + amt; if(!Array.isArray(acc.payments)) acc.payments=[];
+      acc.payments.unshift({ id:uid(), amount:amt, employee:fd.get('employee')||'خۆدانێ دوکانێ', date:todayISO(), time:nowHHMM(), note:fd.get('note').trim() });
+      saveDB(sec); closeModal(); render(); autoCopyIfOn('💵 واصلکرنا پارەی\n👤 '+acc.name+'\n✅ '+fmtUSD(amt));
+    });
+  }
+
+  /* ==================== 6. TIRES INVENTORY & WAREHOUSES ==================== */
+  function selectCustomHTML(id, label, options, curVal, ph){
+    const isCus = curVal && !options.includes(curVal);
+    return '<div><label class="label">'+label+'</label><select id="'+id+'_sel" class="input" data-cus-sel="'+id+'"><option value="">-- هەلبژێرە --</option>'+
+      options.map(o=>'<option value="'+esc(o)+'" '+(curVal===o?'selected':'')+'>'+esc(o)+'</option>').join('')+
+      '<option value="__custom__" '+(isCus?'selected':'')+'>ئەڤێن دی (بنڤیسە)</option></select>'+
+      '<input id="'+id+'_cus" value="'+(isCus?esc(curVal):'')+'" placeholder="'+(ph||'بنڤیسە...')+'" class="input mt-1 '+(isCus?'':'hidden')+'"></div>';
+  }
+  function readCustomSel(id){ const s=document.getElementById(id+'_sel'), c=document.getElementById(id+'_cus'); return !s?'':(s.value==='__custom__'?(c?.value||'').trim():s.value); }
+
+  function renderTires(el){
+    const st = UI.tires, lim = Number(DB.settings?.lowStockLimit ?? 4);
+    const totalPcs = DB.tires.reduce((s,t)=>s+(Number(t.qty)||0),0), val = DB.tires.reduce((s,t)=>s+((Number(t.qty)||0)*(Number(t.buyPrice)||0)),0);
+    el.innerHTML = `
+      <div class="grid g-4">
+        <div class="kpi" style="border-right-color:var(--blue)"><div class="kpi-lbl">جۆرێن تایران</div><div class="kpi-val">${DB.tires.length}</div></div>
+        <div class="kpi" style="border-right-color:var(--brown)"><div class="kpi-lbl">کۆی تاک و جوت</div><div class="kpi-val" style="font-size:13.5px">${fmtQty(totalPcs)}</div></div>
+        <div class="kpi" style="border-right-color:var(--olive)"><div class="kpi-lbl">بهایێ کۆگەهێ ($)</div><div class="kpi-val ltr" style="color:var(--olive)">${fmtUSD(val)}</div></div>
+        <div class="kpi" style="border-right-color:var(--red)" id="lowStockKpi"><div class="kpi-lbl">کێم (≤${lim})</div><div class="kpi-val" style="color:var(--red)">${DB.tires.filter(t=>Number(t.qty)<=lim).length}</div></div>
+      </div>
+      <div class="card p-3 grid" style="gap:8px">
+        <div class="flex flex-wrap items-center gap-2">
+          ${searchInputHTML('tireQ','tireClr',st.q,'🔍 گەڕان ب براند، قیاس، قاط، وەلات، نەخش، DOT، بها...')}
+          <div class="flex items-center gap-2" style="background:var(--sand);padding:4px 8px;border-radius:10px">
+            <span style="font-size:10.5px;font-weight:800;color:var(--brown);white-space:nowrap">🔔 ئاگەهداری ل:</span>
+            <input id="lowLimIn" type="number" min="0" value="${lim}" class="input ltr" style="width:62px;padding:4px 6px;font-size:11.5px;text-align:center" title="ژمارا تایران بۆ هنارتنا ڕیسالێ">
+          </div>
+          <button id="tireLowBtn" class="btn btn-sm ${st.lowOnly?'btn-red':'btn-sand'}">کێم (≤${lim})</button>
+          <button id="tireResetBtn" class="btn btn-sm btn-sand">↺</button>
+          <span id="tireCnt" class="cnt-pill"></span>
+          <button id="addTireBtn" class="btn btn-sm btn-blue">+ تایرێ نوی</button>
+        </div>
+        <div class="grid md-3 lg-3" style="gap:6px">
+          <select id="tireBrand" class="input"><option value="all">هەمی براند</option>${BRANDS.map(c=>`<option value="${c}" ${st.brand===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="tireSize" class="input"><option value="all">هەمی قیاس</option>${SIZES.map(c=>`<option value="${c}" ${st.size===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="tirePly" class="input"><option value="all">هەمی قاط</option>${PLYS.map(c=>`<option value="${c}" ${st.ply===c?'selected':''}>${c} قاط</option>`).join('')}</select>
+          <select id="tireOrig" class="input"><option value="all">هەمی وەلات</option>${ORIGINS.map(c=>`<option value="${c}" ${st.origin===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="tireTread" class="input"><option value="all">هەمی نەخش</option>${TREADS.map(c=>`<option value="${c}" ${st.tread===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="tireVeh" class="input"><option value="all">هەمی ئۆتۆمبێل</option>${VEHICLES.map(c=>`<option value="${c}" ${st.vehicle===c?'selected':''}>${c}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div id="tiresBox" class="grid md-2 lg-3"></div>
+    `;
+    document.getElementById('tireQ').addEventListener('input', e => { UI.tires.q=e.target.value; renderTiresList(); });
+    bindClearBtn('tireQ','tireClr', () => { UI.tires.q=''; renderTiresList(); });
+    ['tireBrand:brand','tireSize:size','tirePly:ply','tireOrig:origin','tireTread:tread','tireVeh:vehicle'].forEach(p=>{ const [id,k]=p.split(':'); document.getElementById(id).addEventListener('change',e=>{ UI.tires[k]=e.target.value; renderTiresList(); }); });
+    document.getElementById('tireLowBtn').addEventListener('click', ()=>{ UI.tires.lowOnly=!UI.tires.lowOnly; renderTires(el); });
+    document.getElementById('lowStockKpi').addEventListener('click', ()=>{ UI.tires.lowOnly=!UI.tires.lowOnly; renderTires(el); });
+    document.getElementById('lowLimIn').addEventListener('change', e => {
+      const v = Math.max(0, Number(e.target.value) || 0);
+      DB.settings.lowStockLimit = v;
+      saveDB();
+      checkAlertsInterval();
+      renderTires(el);
+      toast('سنوورێ ئاگەهداریا کۆگەهێ بوو (≤'+v+' تاک) 🔔');
+    });
+    document.getElementById('tireResetBtn').addEventListener('click', ()=>{ UI.tires={q:'',brand:'all',size:'all',ply:'all',origin:'all',tread:'all',vehicle:'all',lowOnly:false}; renderTires(el); });
+    document.getElementById('addTireBtn').addEventListener('click', () => openTireModal());
+    renderTiresList();
+  }
+  function renderTiresList(){
+    const box = document.getElementById('tiresBox'), cnt = document.getElementById('tireCnt'); if(!box) return;
+    const st = UI.tires, lim = Number(DB.settings?.lowStockLimit ?? 4);
+    const list = DB.tires.filter(t => (st.brand==='all'||t.brand===st.brand)&&(st.size==='all'||t.size===st.size)&&(st.ply==='all'||String(t.ply)===st.ply)&&(st.origin==='all'||t.origin===st.origin)&&(st.tread==='all'||t.tread===st.tread)&&(st.vehicle==='all'||t.vehicle===st.vehicle)&&(!st.lowOnly||Number(t.qty)<=lim)&&tireMatches(t,st.q));
+    if(cnt) cnt.textContent = list.length + ' ئەنجام ژ ' + DB.tires.length;
+    box.innerHTML = list.length===0?'<div class="card p-5" style="grid-column:1/-1;text-align:center;color:var(--muted)">چ تایر نەهاتنە دیتن.</div>':list.map(t=>`
+      <div class="card p-4" style="border-top:4px solid ${Number(t.qty)<=lim?'var(--red)':'var(--blue)'};display:flex;flex-direction:column;gap:8px">
+        <div class="flex gap-3">${t.photo?`<img src="${t.photo}" data-zoom="${t.photo}" class="tire-thumb" style="width:54px;height:54px">`:`<div class="tire-thumb" style="width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:20px">🛞</div>`}
+          <div style="min-width:0;flex:1"><div class="flex justify-between"><span class="tag tag-blue ltr">${esc(t.size)}</span><span class="tag ${Number(t.qty)<=lim?'tag-red':'tag-olive'}">${fmtQty(t.qty)}</span></div><div style="font-size:14px;font-weight:900;margin-top:2px">${esc(t.brand)}</div><div class="flex flex-wrap gap-2 mt-1">${t.ply?`<span class="tag tag-amber">${esc(t.ply)} قاط</span>`:''}${t.origin?`<span class="tag tag-brown">${esc(t.origin)}</span>`:''}${t.tread?`<span class="tag tag-brown">${esc(t.tread)}</span>`:''}${t.dot?`<span class="tag tag-olive ltr">📅 ${esc(t.dot)}</span>`:''}</div></div>
+        </div>
+        <div class="flex justify-between items-center" style="border-top:1px solid var(--border);padding-top:6px"><span class="ltr" style="font-size:12px;font-weight:900;color:var(--olive)">${fmtUSD(t.sellPrice)}</span><div class="flex gap-2"><button class="btn btn-sm btn-soft-blue" data-edit-tire="${t.id}">دەستکاری</button><button class="btn btn-sm btn-soft-red" data-del="tires:${t.id}">ژێبرن</button></div></div>
+      </div>
+    `).join('');
+  }
+
+  function renderWarehouses(el){
+    const whs = DB.warehouses || [];
+    const sel = UI.warehouses.selected || 'all';
+    const q = UI.warehouses.q || '';
+
+    const whStats = whs.map(w => {
+      const ts = DB.tires.filter(t => (t.warehouseId || (whs[0]?.id)) === w.id);
+      const pcs = ts.reduce((s,t) => s + (Number(t.qty)||0), 0);
+      const val = ts.reduce((s,t) => s + ((Number(t.qty)||0) * (Number(t.buyPrice)||0)), 0);
+      return { w, count:ts.length, pcs, val };
+    });
+
+    el.innerHTML = `
+      <div class="banner" style="background:linear-gradient(135deg,#0F766E,#115E59)">
+        <div>
+          <div style="font-size:15.5px;font-weight:900">🏭 کۆگەهێن من (${whs.length})</div>
+          <div style="font-size:11px;opacity:.92;margin-top:2px">بزانە د هەر کۆگەهەکێ دا چ تایر و چەند تاک/جوت تێدانە</div>
+        </div>
+        <div class="h-scroll">
+          <button id="addWhBtn" class="btn btn-sm" style="background:#fff;color:#0F766E">+ کۆگەها نوی</button>
+          <button id="addTireFromWh" class="btn btn-sm btn-blue">+ تایرێ نوی</button>
+        </div>
+      </div>
+
+      <div class="grid md-2 lg-3">
+        ${whStats.map(st => {
+          const isAct = sel === st.w.id;
+          return `
+          <div class="card p-4" data-wh-sel="${st.w.id}" style="cursor:pointer;border-right:4px solid #0F766E;${isAct?'box-shadow:0 0 0 2px #0F766E;background:#F0FDFA':''}">
+            <div class="flex justify-between items-center gap-2">
+              <div style="min-width:0">
+                <div style="font-size:14px;font-weight:900;color:#0F766E">🏭 ${esc(st.w.name)}</div>
+                <div style="font-size:10.5px;color:var(--muted);margin-top:2px">📍 ${esc(st.w.location || 'بێ ناڤونیشان')}</div>
+              </div>
+              <div class="flex gap-2">
+                <button class="btn btn-sm btn-soft-blue" data-edit-wh="${st.w.id}">⚙️</button>
+                <button class="btn btn-sm btn-soft-red" data-del="warehouses:${st.w.id}">ژێبرن</button>
+              </div>
+            </div>
+            <div class="grid g-3 mt-2" style="background:var(--sand);padding:8px;border-radius:10px;text-align:center">
+              <div><div style="font-size:9.5px;color:var(--muted)">جۆرێن تایران</div><div style="font-size:12.5px;font-weight:900">${st.count}</div></div>
+              <div><div style="font-size:9.5px;color:var(--muted)">کۆی تاک</div><div style="font-size:12.5px;font-weight:900;color:var(--blue)">${fmtQty(st.pcs)}</div></div>
+              <div><div style="font-size:9.5px;color:var(--muted)">بها ($)</div><div class="ltr" style="font-size:12px;font-weight:900;color:var(--olive)">${fmtUSD(st.val)}</div></div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="card p-3 flex flex-wrap items-center gap-2">
+        ${searchInputHTML('whQ','whClr',q,'🔍 گەڕان د تایرێن ڤێ کۆگەهێ دا...')}
+        <select id="whSelFilter" class="input" style="width:auto">
+          <option value="all" ${sel==='all'?'selected':''}>هەمی کۆگەهـ</option>
+          ${whs.map(w => `<option value="${w.id}" ${sel===w.id?'selected':''}>🏭 ${esc(w.name)}</option>`).join('')}
+        </select>
+        <span id="whTireCnt" class="cnt-pill"></span>
+      </div>
+      <div id="whTiresBox" class="grid md-2 lg-3"></div>
+    `;
+
+    document.getElementById('addWhBtn').addEventListener('click', () => openWarehouseModal());
+    document.getElementById('addTireFromWh').addEventListener('click', () => openTireModal());
+    document.getElementById('whQ').addEventListener('input', e => { UI.warehouses.q = e.target.value; renderWarehouseTires(); });
+    bindClearBtn('whQ','whClr', () => { UI.warehouses.q = ''; renderWarehouseTires(); });
+    document.getElementById('whSelFilter').addEventListener('change', e => { UI.warehouses.selected = e.target.value; renderWarehouses(el); });
+    renderWarehouseTires();
+  }
+
+  function renderWarehouseTires(){
+    const box = document.getElementById('whTiresBox'), cnt = document.getElementById('whTireCnt'); if(!box) return;
+    const whs = DB.warehouses || [], sel = UI.warehouses.selected || 'all', q = UI.warehouses.q || '';
+    const whMap = {}; whs.forEach(w => { whMap[w.id] = w.name; });
+    const lim = Number(DB.settings?.lowStockLimit ?? 4);
+    const list = DB.tires.filter(t => {
+      const wid = t.warehouseId || (whs[0]?.id || '');
+      if(sel !== 'all' && wid !== sel) return false;
+      return tireMatches(t, q);
+    });
+    if(cnt) cnt.textContent = list.length + ' تایر';
+    box.innerHTML = list.length === 0 ? '<div class="card p-5" style="grid-column:1/-1;text-align:center;color:var(--muted)">چ تایر د ڤێ کۆگەهێ دا نینن.</div>' : list.map(t => {
+      const wName = whMap[t.warehouseId] || (whs[0]?.name || 'کۆگەها سەرەکی');
+      return `
+      <div class="card p-4" style="border-top:4px solid #0F766E;display:flex;flex-direction:column;gap:8px">
+        <div class="flex gap-3">${t.photo?`<img src="${t.photo}" data-zoom="${t.photo}" class="tire-thumb" style="width:50px;height:50px">`:`<div class="tire-thumb" style="width:50px;height:50px;display:flex;align-items:center;justify-content:center;font-size:18px">🛞</div>`}
+          <div style="min-width:0;flex:1">
+            <div class="flex justify-between gap-2"><span class="tag tag-brown">🏭 ${esc(wName)}</span><span class="tag ${Number(t.qty)<=lim?'tag-red':'tag-olive'}">${fmtQty(t.qty)}</span></div>
+            <div style="font-size:13.5px;font-weight:900;margin-top:3px">${esc(t.brand)} <span class="ltr" style="color:var(--blue)">${esc(t.size)}</span></div>
+            <div class="flex flex-wrap gap-2 mt-1">${t.ply?`<span class="tag tag-amber">${esc(t.ply)} قاط</span>`:''}${t.tread?`<span class="tag tag-brown">${esc(t.tread)}</span>`:''}${t.dot?`<span class="tag tag-olive ltr">📅 ${esc(t.dot)}</span>`:''}</div>
+          </div>
+        </div>
+        <div class="flex justify-between items-center" style="border-top:1px solid var(--border);padding-top:6px"><span class="ltr" style="font-size:12px;font-weight:900;color:var(--olive)">${fmtUSD(t.sellPrice)}</span><button class="btn btn-sm btn-soft-blue" data-edit-tire="${t.id}">گوهۆڕین / ڤەگوهەستن</button></div>
+      </div>`;
+    }).join('');
+  }
+
+  function openWarehouseModal(editId){
+    const item = editId ? (DB.warehouses||[]).find(x=>x.id===editId) : null;
+    openModal(item?'⚙️ دەستکاریا کۆگەهێ':'+ کۆگەها نوی', `
+      <form id="whForm" class="grid" style="gap:10px">
+        <div><label class="label">ناڤێ کۆگەهێ *</label><input name="name" required value="${esc(item?.name||'')}" placeholder="بۆ نموونە: کۆگەها ٣" class="input"></div>
+        <div><label class="label">ناڤونیشان / لۆکەیشن</label><input name="location" value="${esc(item?.location||'')}" placeholder="دهۆک - ..." class="input"></div>
+        <div><label class="label">تێبینی</label><input name="notes" value="${esc(item?.notes||'')}" class="input"></div>
+        <div class="flex gap-2" style="justify-content:flex-end"><button type="button" id="whCancel" class="btn btn-sand">هەلوەشاندنەوە</button><button type="submit" class="btn btn-teal">خەزنکرن ✓</button></div>
+      </form>
+    `);
+    document.getElementById('whCancel').addEventListener('click', closeModal);
+    document.getElementById('whForm').addEventListener('submit', e => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      if(!Array.isArray(DB.warehouses)) DB.warehouses = [];
+      const rec = { id:item?item.id:uid(), name:fd.get('name').trim(), location:(fd.get('location')||'').trim(), notes:(fd.get('notes')||'').trim() };
+      if(item){ const idx = DB.warehouses.findIndex(x=>x.id===item.id); if(idx!==-1) DB.warehouses[idx] = rec; }
+      else { DB.warehouses.push(rec); }
+      saveDB('warehouses'); closeModal(); render(); toast('کۆگەهـ هاتە خەزنکرن ✓');
+    });
+  }
+
+  function openTireModal(editId){
+    const item = editId ? DB.tires.find(x=>x.id===editId) : null; let photo = item?.photo||'';
+    const whs = DB.warehouses || [];
+    const curWh = item?.warehouseId || (whs[0]?.id || '');
+    openModal(item?'دەستکاریا تایرێ':'+ تایرێ نوی', `
+      <form id="tireForm" class="grid" style="gap:10px">
+        <div><label class="label">🏭 کۆگەهـ *</label><select name="warehouseId" class="input">${whs.map(w=>`<option value="${w.id}" ${curWh===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select></div>
+        <div class="grid md-2">${selectCustomHTML('tm_brand','براند *',BRANDS,item?.brand||'','')}${selectCustomHTML('tm_size','قیاس *',SIZES,item?.size||'','')}</div>
+        <div class="grid md-3">${selectCustomHTML('tm_ply','قاط',PLYS,item?.ply||'20','')}${selectCustomHTML('tm_origin','وەلات',ORIGINS,item?.origin||'چین','')}${selectCustomHTML('tm_tread','نەخش',TREADS,item?.tread||'پیلۆت','')}</div>
+        <div class="grid md-3">${selectCustomHTML('tm_veh','ئۆتۆمبێل',VEHICLES,item?.vehicle||'تڕێلە','')}<div><label class="label">تاريخا تایرێ (DOT)</label><input name="dot" value="${esc(item?.dot||'')}" placeholder="2026/04" class="input ltr"></div><div><label class="label">یەکە</label><select id="tmUnit" class="input"><option value="pair">جوت (×2)</option><option value="piece" selected>تاک (×1)</option></select></div></div>
+        <div class="grid md-3"><input id="tmQty" type="number" min="0" required value="${item?item.qty:2}" placeholder="ژمارە" class="input"><input name="buyPrice" type="number" step="0.01" required value="${item?.buyPrice??''}" placeholder="کڕین ($)" class="input ltr"><input name="sellPrice" type="number" step="0.01" required value="${item?.sellPrice??''}" placeholder="فرۆتن ($)" class="input ltr"></div>
+        <div><label class="label">🛞 وێنێ تایرێ</label><input id="tmPhotoIn" type="file" accept="image/*" style="font-size:11px"></div>
+        <div class="flex gap-2" style="justify-content:flex-end"><button type="button" id="tmCancel" class="btn btn-sand">هەلوەشاندنەوە</button><button type="submit" class="btn btn-blue">خەزنکرن ✓</button></div>
+      </form>
+    `);
+    document.getElementById('tmCancel').addEventListener('click', closeModal);
+    document.getElementById('tmPhotoIn').addEventListener('change', e => compressImage(e.target.files[0], b => { photo=b; }));
+    document.getElementById('tireForm').addEventListener('submit', e => {
+      e.preventDefault(); const brand=readCustomSel('tm_brand'), size=readCustomSel('tm_size'); if(!brand||!size) return toast('براند و قیاسێ هەلبژێرە','error');
+      const fd=new FormData(e.target), raw=Math.max(0,Number(document.getElementById('tmQty').value)||0), pcs=document.getElementById('tmUnit').value==='pair'?raw*2:raw;
+      const rec={id:item?item.id:uid(),warehouseId:fd.get('warehouseId')||'',brand,size,ply:readCustomSel('tm_ply'),origin:readCustomSel('tm_origin'),tread:readCustomSel('tm_tread'),vehicle:readCustomSel('tm_veh'),dot:(fd.get('dot')||'').trim(),qty:pcs,buyPrice:Number(fd.get('buyPrice'))||0,sellPrice:Number(fd.get('sellPrice'))||0,photo:photo||makeTireSVG(brand,size,'#3B6E8C')};
+      if(item) DB.tires[DB.tires.findIndex(x=>x.id===item.id)]=rec; else DB.tires.unshift(rec);
+      saveDB('tires'); closeModal(); render(); toast('تایر هاتە خەزنکرن ✓');
+    });
+  }
+
+  /* ==================== 7. TRANSACTIONS ==================== */
+  function renderTransactions(el){
+    const sales=DB.transactions.filter(t=>t.type==='sale').reduce((s,t)=>s+(Number(t.total)||0),0), buys=DB.transactions.filter(t=>t.type==='purchase').reduce((s,t)=>s+(Number(t.total)||0),0), st=UI.transactions;
+    const isAct = tp => st.type === tp ? 'box-shadow:0 0 0 2px var(--brown);transform:translateY(-1px)' : '';
+    el.innerHTML = `
+      <div class="grid g-4">
+        <div class="kpi" style="border-right-color:var(--olive);${isAct('sale')}" data-tx-type="sale"><div class="kpi-lbl">فرۆتن (کلیک بکە)</div><div class="kpi-val ltr" style="color:var(--olive)">${fmtUSD(sales)}</div></div>
+        <div class="kpi" style="border-right-color:var(--blue);${isAct('purchase')}" data-tx-type="purchase"><div class="kpi-lbl">کڕین (کلیک بکە)</div><div class="kpi-val ltr" style="color:var(--blue)">${fmtUSD(buys)}</div></div>
+        <div class="kpi" style="border-right-color:var(--orange);${isAct('all')}" data-tx-type="all"><div class="kpi-lbl">فاکتۆر (هەمی)</div><div class="kpi-val">${DB.transactions.length}</div></div>
+        <div class="kpi" style="border-right-color:var(--red);${isAct('credit')}" data-tx-type="credit"><div class="kpi-lbl">قەرز (کلیک بکە)</div><div class="kpi-val" style="color:var(--red)">${DB.transactions.filter(t=>t.payMethod==='credit').length}</div></div>
+      </div>
+      <div class="card p-3 grid" style="gap:8px">
+        <div class="flex flex-wrap items-center gap-2">
+          ${searchInputHTML('txQ','txClr',st.q,'🔍 گەڕان ب فاکتۆر، ناڤ، تایر، DOT، شۆفێر، رەقەما سەیارێ...')}
+          <select id="txType" class="input" style="width:auto"><option value="all" ${st.type==='all'?'selected':''}>هەمی</option><option value="sale" ${st.type==='sale'?'selected':''}>فرۆتن</option><option value="purchase" ${st.type==='purchase'?'selected':''}>کڕین</option><option value="credit" ${st.type==='credit'?'selected':''}>قەرز</option></select>
+          <button id="txResetBtn" class="btn btn-sm btn-sand">↺</button>
+          <span id="txCnt" class="cnt-pill"></span>
+          <button class="btn btn-sm btn-olive" data-open-sale="1">+ فرۆتن</button>
+          <button class="btn btn-sm btn-blue" data-open-buy="1">+ کڕین</button>
+        </div>
+        <div class="grid md-3 lg-3" style="gap:6px">
+          <select id="txBrand" class="input"><option value="all">هەمی براند</option>${BRANDS.map(c=>`<option value="${c}" ${st.brand===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="txSize" class="input"><option value="all">هەمی قیاس</option>${SIZES.map(c=>`<option value="${c}" ${st.size===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="txPly" class="input"><option value="all">هەمی قاط</option>${PLYS.map(c=>`<option value="${c}" ${st.ply===c?'selected':''}>${c} قاط</option>`).join('')}</select>
+          <select id="txOrig" class="input"><option value="all">هەمی وەلات</option>${ORIGINS.map(c=>`<option value="${c}" ${st.origin===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="txTread" class="input"><option value="all">هەمی نەخش</option>${TREADS.map(c=>`<option value="${c}" ${st.tread===c?'selected':''}>${c}</option>`).join('')}</select>
+          <select id="txVeh" class="input"><option value="all">هەمی ئۆتۆمبێل</option>${VEHICLES.map(c=>`<option value="${c}" ${st.vehicle===c?'selected':''}>${c}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div id="txBox" class="grid md-2"></div>
+    `;
+    document.getElementById('txQ').addEventListener('input', e => { UI.transactions.q=e.target.value; renderTxList(); });
+    bindClearBtn('txQ','txClr', () => { UI.transactions.q=''; renderTxList(); });
+    ['txType:type','txBrand:brand','txSize:size','txPly:ply','txOrig:origin','txTread:tread','txVeh:vehicle'].forEach(p=>{ const [id,k]=p.split(':'); document.getElementById(id).addEventListener('change',e=>{ UI.transactions[k]=e.target.value; renderTxList(); }); });
+    document.getElementById('txResetBtn').addEventListener('click', ()=>{ UI.transactions={q:'',type:'all',brand:'all',size:'all',ply:'all',origin:'all',tread:'all',vehicle:'all'}; renderTransactions(el); });
+    renderTxList();
+  }
+  function renderTxList(){
+    const box = document.getElementById('txBox'), cnt = document.getElementById('txCnt'); if(!box) return;
+    const st = UI.transactions;
+    const list = DB.transactions.filter(tx => {
+      if(st.type==='sale' && tx.type!=='sale') return false;
+      if(st.type==='purchase' && tx.type!=='purchase') return false;
+      if(st.type==='credit' && tx.payMethod!=='credit') return false;
+      const items = tx.items || [];
+      if(st.brand!=='all' && !items.some(i=>i.brand===st.brand)) return false;
+      if(st.size!=='all' && !items.some(i=>i.size===st.size)) return false;
+      if(st.ply!=='all' && !items.some(i=>String(i.ply)===st.ply)) return false;
+      if(st.origin!=='all' && !items.some(i=>i.origin===st.origin)) return false;
+      if(st.tread!=='all' && !items.some(i=>i.tread===st.tread)) return false;
+      if(st.vehicle!=='all' && !items.some(i=>i.vehicle===st.vehicle)) return false;
+      return txMatches(tx, st.q);
+    });
+    if(cnt) cnt.textContent = list.length + ' ئەنجام ژ ' + DB.transactions.length;
+    box.innerHTML = list.length===0?'<div class="card p-5" style="grid-column:1/-1;text-align:center;color:var(--muted)">چ فاکتۆر نەهاتنە دیتن.</div>':list.map(tx=>`
+      <div class="card p-4" style="border-right:4px solid ${tx.type==='sale'?'var(--olive)':'var(--blue)'};display:flex;flex-direction:column;gap:7px">
+        <div class="flex justify-between"><div><span class="tag ${tx.type==='sale'?'tag-olive':'tag-blue'}">${tx.type==='sale'?'فرۆتن':'کڕین'}</span> <span class="tag ${tx.payMethod==='credit'?'tag-red':'tag-olive'}">${tx.payMethod==='credit'?'قەرز':'نەقد'}</span> <strong class="ltr">${esc(tx.inv)}</strong><div style="font-size:12.5px;font-weight:900;margin-top:2px">👤 ${esc(tx.personName)}</div>${tx.driverName?`<div style="font-size:10.5px;color:var(--muted)">🚚 ${esc(tx.driverName)} ${tx.truckPlate?'('+esc(tx.truckPlate)+')':''}</div>`:''}</div><div class="ltr" style="font-size:14.5px;font-weight:900;color:${tx.type==='sale'?'var(--olive)':'var(--red)'}">${fmtUSD(tx.total)}</div></div>
+        <div class="flex flex-wrap gap-2">${(tx.items||[]).map(i=>`<span class="tag tag-brown">${esc(i.brand)} ${esc(i.size)} ${i.dot?'• '+esc(i.dot):''}</span>`).join('')}</div>
+        <div class="flex justify-between items-center" style="border-top:1px solid var(--border);padding-top:6px"><span class="ltr" style="font-size:10.5px;color:var(--muted)">${esc(tx.date)}</span><div class="flex gap-2"><button class="btn btn-sm btn-soft-amber" data-print-tx="${tx.id}">🖨️ چاپ</button><button class="btn btn-sm btn-soft-red" data-del="transactions:${tx.id}">ژێبرن</button></div></div>
+      </div>
+    `).join('');
+  }
+
+  let invRowSeq = 0;
+  function openInvoiceModal(type){
+    const isSale = type==='sale', nextInv = 'INV-'+(DB.invSeq||1003); invRowSeq = 0;
+    const opts = isSale
+      ? DB.customers.map(p=>`<option value="customers:${p.id}">👤 ${esc(p.name)}</option>`).join('') + DB.concrete.map(c=>`<option value="concrete:${c.id}">🏗️ ${esc(c.name)}</option>`).join('')
+      : DB.suppliers.map(p=>`<option value="suppliers:${p.id}">🏢 ${esc(p.name)}</option>`).join('');
+    openModal(isSale?'🧾 فرۆتنا تایرێ ('+nextInv+')':'📦 کڕینا تایرێ ('+nextInv+')', `
+      <form id="invForm" class="grid" style="gap:10px">
+        <div class="grid md-2"><select id="invPerSel" class="input"><option value="">-- هەلبژێرە --</option>${opts}<option value="__new__">+ ناڤێ نوی...</option></select><select name="employee" class="input">${DB.employees.map(e=>`<option value="${esc(e.name)}">${esc(e.name)}</option>`).join('')}</select></div>
+        <div id="invNewPerBox" class="hidden grid md-2"><input id="invNewName" placeholder="ناڤێ نوی *" class="input"><input id="invNewPhone" placeholder="مۆبایل" class="input ltr"></div>
+        <div class="flex justify-between items-center"><strong>🛞 تایر</strong><button type="button" id="addInvRowBtn" class="btn btn-sm btn-brown">+ زێدەکرن</button></div>
+        <div id="invRows" class="grid" style="gap:8px"></div>
+        <div class="p-3 flex justify-between" style="background:#EBF1E7;border-radius:10px;font-weight:900"><span>کۆی گشتی:</span><span id="invGrandTot" class="ltr" style="color:var(--olive)">$0</span></div>
+        ${!isSale?`<div class="grid md-2"><input name="driverName" placeholder="ناڤێ شۆفێری" class="input"><input name="driverPhone" placeholder="مۆبایلێ شۆفێری" class="input ltr"><input name="truckPlate" placeholder="رەقەما سەیارێ" class="input ltr"><input name="workersName" placeholder="ناڤێ عاملان" class="input"></div>`:''}
+        <div class="grid g-2"><select name="payMethod" class="input"><option value="credit">قەرز</option><option value="cash">نەقد</option></select>${isSale?`<input name="graceDays" type="number" min="0" placeholder="⏱️ مەجال (رۆژ)" class="input ltr">`:`<input name="workersFee" type="number" step="0.01" placeholder="عاملیە ($)" class="input ltr">`}</div>
+        <div class="flex gap-2" style="justify-content:flex-end"><button type="button" id="invCancel" class="btn btn-sand">هەلوەشاندنەوە</button><button type="submit" class="btn ${isSale?'btn-olive':'btn-blue'}">تۆمارکرن ✓</button></div>
+      </form>
+    `);
+    document.getElementById('invCancel').addEventListener('click', closeModal);
+    document.getElementById('invPerSel').addEventListener('change', e => document.getElementById('invNewPerBox').classList.toggle('hidden', e.target.value!=='__new__'));
+    document.getElementById('addInvRowBtn').addEventListener('click', () => addInvRow(type));
+    addInvRow(type);
+    document.getElementById('invForm').addEventListener('submit', e => {
+      e.preventDefault(); const fd = new FormData(e.target), val = document.getElementById('invPerSel').value;
+      let person = null, targetSec = isSale ? 'receivables' : 'payables';
+      if(val==='__new__'){ person = findOrCreatePerson(isSale?'customers':'suppliers', document.getElementById('invNewName').value.trim(), document.getElementById('invNewPhone').value); }
+      else if(val){ const [col,id]=val.split(':'); person = DB[col]?.find(x=>x.id===id); if(col==='concrete') targetSec='concrete'; }
+      if(!person || !person.name) return toast('کەس/شەریکێ هەلبژێرە','error');
+      const items = [];
+      for(const rEl of document.querySelectorAll('#invRows .inv-row')){
+        const rawQty=Math.max(1,Number(rEl.querySelector('.r-qty').value)||1), pcs=rEl.querySelector('.r-unit').value==='pair'?rawQty*2:rawQty, price=Number(rEl.querySelector('.r-price').value)||0, dot=(rEl.querySelector('.r-dot')?.value||'').trim();
+        let tire=null;
+        if(!isSale){ const rid=rEl.dataset.rid, b=readCustomSel('pr_'+rid+'_brand'), sz=readCustomSel('pr_'+rid+'_size'); if(!b||!sz) return toast('براند و قیاسێ هەلبژێرە','error'); tire={id:uid(),brand:b,size:sz,ply:readCustomSel('pr_'+rid+'_ply'),origin:readCustomSel('pr_'+rid+'_origin'),tread:readCustomSel('pr_'+rid+'_tread'),vehicle:readCustomSel('pr_'+rid+'_veh'),dot,qty:pcs,buyPrice:price,sellPrice:Math.round(price*1.15),photo:makeTireSVG(b,sz,'#3B6E8C')}; DB.tires.unshift(tire); }
+        else { tire=DB.tires.find(x=>x.id===rEl.querySelector('.r-sel').value); if(!tire) return toast('تایرێ هەلبژێرە','error'); if(pcs>Number(tire.qty)) return toast('کۆگەهـ تێرا ناکەت','error'); tire.qty=Math.max(0,Number(tire.qty)-pcs); }
+        items.push({tireId:tire.id,brand:tire.brand,size:tire.size,ply:tire.ply,origin:tire.origin,tread:tire.tread,vehicle:tire.vehicle,tireName:tireLabel(tire),tirePhoto:tire.photo||'',dot:dot||tire.dot||'',qty:pcs,unitPrice:price,subtotal:pcs*price});
+      }
+      const total = items.reduce((s,i)=>s+i.subtotal,0), pm = fd.get('payMethod')||'credit';
+      const wFee = !isSale?(Number(fd.get('workersFee'))||0):0;
+      DB.transactions.unshift({id:uid(),inv:nextInv,type,targetSec,personId:person.id,personName:person.name,personPhone:person.phone||'',employee:fd.get('employee')||'-',payMethod:pm,total,date:todayISO(),time:nowHHMM(),driverName:(fd.get('driverName')||'').trim(),driverPhone:(fd.get('driverPhone')||'').trim(),truckPlate:(fd.get('truckPlate')||'').trim(),workersName:(fd.get('workersName')||'').trim(),workersFee:wFee,items});
+      DB.invSeq = (DB.invSeq||1003)+1;
+      if(wFee>0) DB.expenses.unshift({id:uid(),title:'عاملیەیا داگرتنێ'+(fd.get('workersName')?' ('+fd.get('workersName')+')':''),category:'عاملیە',period:'daily',amount:wFee,date:todayISO(),employee:fd.get('employee')||'-',notes:nextInv});
+      if(pm==='credit'){ const acc=findOrCreateAccount(targetSec,person); acc.total=(Number(acc.total)||0)+total; const gDays=Number(fd.get('graceDays'))||0; if(gDays>0){ acc.plan='grace'; acc.graceDays=gDays; acc.graceStart=todayISO(); acc.dueDate=addDaysISO(gDays); } saveDB(targetSec); }
+      saveDB('tires');
+      saveDB('transactions'); closeModal(); render(); toast('فاکتۆرا '+nextInv+' هاتە تۆمارکرن ✓');
+    });
+  }
+  function addInvRow(type){
+    const isSale=type==='sale', rid=++invRowSeq, wrap=document.getElementById('invRows'), div=document.createElement('div');
+    div.className='inv-row'; div.dataset.rid=String(rid);
+    div.innerHTML = !isSale
+      ? `<div class="flex justify-between"><strong>تایر #${rid}</strong><button type="button" class="btn btn-sm btn-soft-red r-rm">✕</button></div><div class="grid md-2">${selectCustomHTML('pr_'+rid+'_brand','براند *',BRANDS,'','')}${selectCustomHTML('pr_'+rid+'_size','قیاس *',SIZES,'','')}</div><div class="grid md-3">${selectCustomHTML('pr_'+rid+'_ply','قاط',PLYS,'20','')}${selectCustomHTML('pr_'+rid+'_origin','وەلات',ORIGINS,'چین','')}${selectCustomHTML('pr_'+rid+'_tread','نەخش',TREADS,'پیلۆت','')}</div><div class="grid g-4"><select class="input r-unit"><option value="pair">جوت</option><option value="piece">تاک</option></select><input type="number" min="1" value="1" class="input r-qty"><input type="number" step="0.01" placeholder="نرخ" class="input ltr r-price"><input placeholder="DOT" class="input ltr r-dot"></div>`
+      : `<div class="flex justify-between"><strong>تایر #${rid}</strong><button type="button" class="btn btn-sm btn-soft-red r-rm">✕</button></div><select class="input r-sel"><option value="">-- تایرێ هەلبژێرە --</option>${DB.tires.map(t=>`<option value="${t.id}" data-sell="${t.sellPrice}" data-dot="${esc(t.dot||'')}">${esc(tireLabel(t))} • [${fmtQty(t.qty)}]</option>`).join('')}</select><div class="grid g-4"><select class="input r-unit"><option value="pair">جوت</option><option value="piece">تاک</option></select><input type="number" min="1" value="1" class="input r-qty"><input type="number" step="0.01" placeholder="نرخ" class="input ltr r-price"><input placeholder="DOT" class="input ltr r-dot"></div>`;
+    wrap.appendChild(div);
+    const recalc=()=>{ let g=0; document.querySelectorAll('#invRows .inv-row').forEach(r=>{ g+=(r.querySelector('.r-unit').value==='pair'?2:1)*(Number(r.querySelector('.r-qty').value)||0)*(Number(r.querySelector('.r-price').value)||0); }); const el=document.getElementById('invGrandTot'); if(el) el.textContent=fmtUSD(g); };
+    div.querySelector('.r-rm').addEventListener('click',()=>{ div.remove(); recalc(); });
+    div.querySelector('.r-sel')?.addEventListener('change',e=>{ const o=e.target.selectedOptions[0]; if(o&&o.dataset.sell){ div.querySelector('.r-price').value=o.dataset.sell; div.querySelector('.r-dot').value=o.dataset.dot||''; } recalc(); });
+    ['.r-unit','.r-qty','.r-price'].forEach(c=>div.querySelector(c).addEventListener('input',recalc));
+  }
+  function openPrintInvoice(txId){
+    const tx=DB.transactions.find(x=>x.id===txId); if(!tx) return; const sh=DB.settings?.shop||{};
+    openModal('🖨️ '+tx.inv, `<div id="printArea" class="grid" style="gap:10px"><div class="flex justify-between" style="border-bottom:2px solid var(--brown);padding-bottom:8px"><div><div style="font-size:15px;font-weight:900;color:var(--brown)">🏪 ${esc(sh.name||'دکانا تایرا')}</div><div style="font-size:10.5px;color:var(--muted)">${[sh.address,sh.phone].filter(Boolean).join(' • ')}</div></div><div class="ltr">${esc(tx.inv)} • ${esc(tx.date)}</div></div><div>👤 ${esc(tx.personName)}</div><table><thead><tr><th>تایر</th><th>DOT</th><th>ژمارە</th><th>نرخ</th><th>کۆ</th></tr></thead><tbody>${(tx.items||[]).map(i=>`<tr><td>${esc(i.tireName)}</td><td class="ltr">${esc(i.dot||'-')}</td><td>${fmtQty(i.qty)}</td><td class="ltr">${fmtUSD(i.unitPrice)}</td><td class="ltr">${fmtUSD(i.subtotal)}</td></tr>`).join('')}</tbody></table><div style="text-align:left;font-weight:900;color:var(--olive)">کۆی گشتی: <span class="ltr">${fmtUSD(tx.total)}</span></div><div class="flex no-print" style="justify-content:flex-end"><button id="doPrintTx" class="btn btn-brown">🖨️ چاپکرن</button></div></div>`);
+    document.getElementById('doPrintTx').addEventListener('click',()=>window.print());
+  }
+
+  /* ==================== 8. EXPENSES (UPGRADE #3: EDIT & DELETE) ==================== */
+  function renderExpenses(el){
+    const st=UI.expenses, sum=DB.expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
+    el.innerHTML=`
+      <div class="banner" style="background:linear-gradient(135deg,#1D5C58,#2A7B76)">
+        <div><div style="font-size:15.5px;font-weight:900">💸 خەرجیێن رۆژانە و هەیڤانە</div><div style="font-size:11px">کۆی گشتی: <span class="ltr">${fmtUSD(sum)}</span></div></div>
+        <button id="addExpBtn" class="btn btn-sm" style="background:#fff;color:var(--teal)">+ خەرجیا نوی</button>
+      </div>
+      <div class="card p-3 flex flex-wrap items-center gap-2">
+        ${searchInputHTML('expQ','expClr',st.q,'🔍 گەڕان ب ناڤ، جۆر، تێبینی، بڕ، کارمەند...')}
+        <select id="expPer" class="input" style="width:auto"><option value="all" ${st.period==='all'?'selected':''}>هەمی</option><option value="daily" ${st.period==='daily'?'selected':''}>رۆژانە</option><option value="monthly" ${st.period==='monthly'?'selected':''}>هەیڤانە</option></select>
+        <select id="expCat" class="input" style="width:auto"><option value="all" ${st.category==='all'?'selected':''}>هەمی جۆر</option>${EXP_CATS.map(c=>`<option value="${c}" ${st.category===c?'selected':''}>${c}</option>`).join('')}</select>
+        <span id="expCnt" class="cnt-pill"></span>
+      </div>
+      <div id="expBox" class="grid md-2"></div>
+    `;
+    document.getElementById('expQ').addEventListener('input', e => { UI.expenses.q=e.target.value; renderExpensesList(); });
+    bindClearBtn('expQ','expClr', () => { UI.expenses.q=''; renderExpensesList(); });
+    document.getElementById('expPer').addEventListener('change', e => { UI.expenses.period=e.target.value; renderExpensesList(); });
+    document.getElementById('expCat').addEventListener('change', e => { UI.expenses.category=e.target.value; renderExpensesList(); });
+    document.getElementById('addExpBtn').addEventListener('click',()=>openExpenseModal());
+    renderExpensesList();
+  }
+  function renderExpensesList(){
+    const box=document.getElementById('expBox'), cnt=document.getElementById('expCnt'); if(!box) return;
+    const st=UI.expenses;
+    const list=DB.expenses.filter(e=>(st.period==='all'||e.period===st.period)&&(st.category==='all'||e.category===st.category)&&expMatches(e,st.q));
+    if(cnt) cnt.textContent = list.length + ' ئەنجام ژ ' + DB.expenses.length;
+    box.innerHTML=list.length===0?'<div class="card p-5" style="grid-column:1/-1;text-align:center;color:var(--muted)">چ خەرجی نەهاتنە دیتن.</div>':list.map(e=>`
+      <div class="card p-4" style="border-right:4px solid var(--teal);display:flex;flex-direction:column;gap:8px">
+        <div class="flex justify-between gap-2">
+          <div style="min-width:0">
+            <span class="tag tag-brown">${esc(e.category)}</span> <span class="tag tag-olive">${e.period==='monthly'?'هەیڤانە':'رۆژانە'}</span>
+            <div style="font-size:13.5px;font-weight:900;margin-top:3px">${esc(e.title)}</div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:2px">📅 <span class="ltr">${esc(e.date)}</span>${e.employee?' • 👤 '+esc(e.employee):''}${e.notes?' • '+esc(e.notes):''}</div>
+          </div>
+          <div class="ltr" style="font-size:15px;font-weight:900;color:var(--red);flex-shrink:0">${fmtUSD(e.amount)}</div>
+        </div>
+        <div class="flex justify-between items-center" style="border-top:1px solid var(--border);padding-top:6px">
+          <span style="font-size:10px;color:var(--muted);font-weight:700">${e.period==='monthly'?'خەرجیا هەیڤانە':'خەرجیا رۆژانە'}</span>
+          <div class="flex gap-2">
+            <button class="btn btn-sm btn-soft-blue" data-edit-exp="${e.id}">دەستکاری</button>
+            <button class="btn btn-sm btn-soft-red" data-del="expenses:${e.id}">ژێبرن</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+  function openExpenseModal(editId){
+    const item = editId ? DB.expenses.find(x=>x.id===editId) : null;
+    const empOpts = DB.employees.map(e=>e.name);
+    if(!empOpts.includes('خۆدانێ دوکانێ')) empOpts.unshift('خۆدانێ دوکانێ');
+    openModal(item?'⚙️ دەستکاریا خەرجیێ':'+ خەرجیا نوی', `
+      <form id="expForm" class="grid" style="gap:10px">
+        <div class="grid g-2">
+          <div><label class="label">دەم</label><select name="period" class="input"><option value="daily" ${(!item||item.period==='daily')?'selected':''}>رۆژانە</option><option value="monthly" ${(item&&item.period==='monthly')?'selected':''}>هەیڤانە</option></select></div>
+          <div><label class="label">جۆر</label><select name="category" class="input">${EXP_CATS.map(c=>`<option value="${c}" ${(item&&item.category===c)?'selected':''}>${c}</option>`).join('')}</select></div>
+        </div>
+        <div><label class="label">ناڤ / هویرکاری *</label><input name="title" required value="${esc(item?.title||'')}" placeholder="ناڤ / هویرکاری *" class="input"></div>
+        <div class="grid g-2">
+          <div><label class="label">بڕ ($) *</label><input name="amount" type="number" step="0.01" min="0" required value="${item?item.amount:''}" placeholder="0.00" class="input ltr"></div>
+          <div><label class="label">بەروار</label><input name="date" type="date" value="${esc(item?.date||todayISO())}" class="input"></div>
+        </div>
+        <div><label class="label">کارمەند / بەرپرس</label><select name="employee" class="input">${empOpts.map(n=>`<option value="${esc(n)}" ${(item&&item.employee===n)?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+        <div><label class="label">تێبینی</label><input name="notes" value="${esc(item?.notes||'')}" placeholder="تێبینی" class="input"></div>
+        <div class="flex gap-2" style="justify-content:flex-end"><button type="button" id="expCancel" class="btn btn-sand">هەلوەشاندنەوە</button><button type="submit" class="btn btn-teal">${item?'گوهۆڕین ✓':'خەزنکرن ✓'}</button></div>
+      </form>
+    `);
+    document.getElementById('expCancel').addEventListener('click',closeModal);
+    document.getElementById('expForm').addEventListener('submit',e=>{
+      e.preventDefault(); const fd=new FormData(e.target);
+      const rec = {
+        id: item ? item.id : uid(),
+        period: fd.get('period'),
+        category: fd.get('category'),
+        title: fd.get('title').trim(),
+        amount: Number(fd.get('amount'))||0,
+        date: fd.get('date') || todayISO(),
+        employee: fd.get('employee') || 'خۆدانێ دوکانێ',
+        notes: (fd.get('notes')||'').trim()
+      };
+      if(item){ const idx = DB.expenses.findIndex(x=>x.id===item.id); if(idx!==-1) DB.expenses[idx] = rec; }
+      else { DB.expenses.unshift(rec); }
+      saveDB('expenses'); closeModal(); render(); toast(item?'خەرجی هاتە گوهۆڕین ✓':'خەرجی هاتە خەزنکرن ✓');
+    });
+  }
+
+  /* ==================== 9. PEOPLE (UPGRADE #3: FULL EDIT MODAL & CARD INFO) ==================== */
+  function renderPeople(el){
+    const st=UI.people;
+    el.innerHTML=`
+      <div class="card p-3 grid" style="gap:8px">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="ptab_customers" class="btn btn-sm ${st.tab==='customers'?'btn-olive':'btn-sand'}" data-ptab="customers">👥 کڕیار (${DB.customers.length})</button>
+          <button id="ptab_suppliers" class="btn btn-sm ${st.tab==='suppliers'?'btn-red':'btn-sand'}" data-ptab="suppliers">🏢 شەریکە (${DB.suppliers.length})</button>
+          <button id="ptab_employees" class="btn btn-sm ${st.tab==='employees'?'btn-purple':'btn-sand'}" data-ptab="employees">🧑‍💼 کارمەند (${DB.employees.length})</button>
+          <button id="addPepBtn" class="btn btn-sm btn-purple">+ زێدەکرن</button>
+        </div>
+        <div class="flex items-center gap-2">
+          ${searchInputHTML('pepQ','pepClr',st.q,'🔍 گەڕان ب ناڤ، مۆبایل، پیشە، لۆکەیشن، تێبینی...')}
+          <span id="pepCnt" class="cnt-pill"></span>
+        </div>
+      </div>
+      <div id="pepBox" class="grid md-2 lg-3"></div>
+    `;
+    document.getElementById('pepQ').addEventListener('input', e => { UI.people.q=e.target.value; renderPeopleList(); });
+    bindClearBtn('pepQ','pepClr', () => { UI.people.q=''; renderPeopleList(); });
+    document.getElementById('addPepBtn').addEventListener('click',()=>openPersonModal(st.tab));
+    renderPeopleList();
+  }
+  function renderPeopleList(){
+    const box=document.getElementById('pepBox'), cnt=document.getElementById('pepCnt'); if(!box) return;
+    const st=UI.people, q=st.q;
+    const cList=DB.customers.filter(p=>personMatches(p,q));
+    const sList=DB.suppliers.filter(p=>personMatches(p,q));
+    const eList=DB.employees.filter(p=>personMatches(p,q));
+    const bc=document.getElementById('ptab_customers'), bs=document.getElementById('ptab_suppliers'), be=document.getElementById('ptab_employees');
+    if(bc) bc.textContent='👥 کڕیار ('+(normText(q)?cList.length+'/'+DB.customers.length:DB.customers.length)+')';
+    if(bs) bs.textContent='🏢 شەریکە ('+(normText(q)?sList.length+'/'+DB.suppliers.length:DB.suppliers.length)+')';
+    if(be) be.textContent='🧑‍💼 کارمەند ('+(normText(q)?eList.length+'/'+DB.employees.length:DB.employees.length)+')';
+    const list = st.tab==='customers'?cList:(st.tab==='suppliers'?sList:eList);
+    if(cnt) cnt.textContent = list.length + ' ئەنجام ژ ' + DB[st.tab].length;
+    box.innerHTML=list.length===0?'<div class="card p-5" style="grid-column:1/-1;text-align:center;color:var(--muted)">چ کەس نەهاتنە دیتن.</div>':list.map(p=>{
+      const mapHref = getMapHref(p.location, p.mapUrl);
+      return `
+      <div class="card p-4" style="border-right:4px solid var(--purple);display:flex;flex-direction:column;gap:9px">
+        <div class="flex items-center gap-3" style="min-width:0">
+          <div class="avatar-wrap">${p.photo?`<img src="${p.photo}" data-zoom="${p.photo}" class="avatar">`:`<div class="avatar-ph" style="background:var(--sand);color:var(--purple)">${esc((p.name||'?')[0])}</div>`}<button type="button" class="cam-badge" data-upload-avatar="${st.tab}:${p.id}">📷</button></div>
+          <div style="min-width:0;flex:1">
+            <div style="font-size:13.5px;font-weight:900">${esc(p.name)}</div>
+            <div class="ltr" style="font-size:11px;color:var(--blue);font-weight:800">${p.phone?'📞 '+esc(p.phone):'-'}</div>
+            ${st.tab==='employees' && (p.role||p.salary)?`<div class="flex flex-wrap gap-2 mt-1">${p.role?`<span class="tag tag-brown">${esc(p.role)}</span>`:''}${Number(p.salary)>0?`<span class="tag tag-olive ltr">مۆچە: ${fmtUSD(p.salary)}</span>`:''}</div>`:''}
+          </div>
+        </div>
+        ${(p.location||mapHref)?`<div class="flex items-center justify-between gap-2" style="background:#E9F0F4;padding:4px 8px;border-radius:8px;font-size:10.5px;font-weight:800;color:var(--blue)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📍 ${esc(p.location||'لۆکەیشن')}</span>${mapHref?`<a href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-blue" style="padding:2px 6px;font-size:9.5px">🗺️ نەخشە</a>`:''}</div>`:''}
+        ${p.notes?`<div style="font-size:10.5px;color:var(--muted);background:var(--bg);padding:5px 8px;border-radius:8px;border:1px solid var(--border)">📝 ${esc(p.notes)}</div>`:''}
+        <div class="flex justify-between items-center" style="border-top:1px solid var(--border);padding-top:6px">
+          <div>${p.phone?`<a href="tel:${esc(p.phone)}" class="btn btn-sm btn-soft-olive">📞 پەیوەندی</a>`:''}</div>
+          <div class="flex gap-2">
+            <button class="btn btn-sm btn-soft-blue" data-edit-pep="${st.tab}:${p.id}">دەستکاری</button>
+            <button class="btn btn-sm btn-soft-red" data-del="${st.tab}:${p.id}">ژێبرن</button>
+          </div>
+        </div>
+      </div>
+    `;
+    }).join('');
+  }
+  function openPersonModal(col, editId){
+    const item = editId ? DB[col]?.find(x=>x.id===editId) : null;
+    let photo = item?.photo || '';
+    const isEmp = col === 'employees';
+    const titleLbl = col==='employees'?'کارمەند':(col==='suppliers'?'شەریکە':'کڕیار');
+    openModal(item?'⚙️ دەستکاریا '+titleLbl:'+ '+titleLbl+' نوی', `
+      <form id="pepForm" class="grid" style="gap:10px">
+        <div class="grid md-2">
+          <div><label class="label">ناڤ *</label><input name="name" required value="${esc(item?.name||'')}" placeholder="ناڤ *" class="input"></div>
+          <div><label class="label">مۆبایل</label><input name="phone" value="${esc(item?.phone||'')}" placeholder="0750..." class="input ltr"></div>
+        </div>
+        ${isEmp ? `
+          <div class="grid md-2">
+            <div><label class="label">پیشە</label><input name="role" value="${esc(item?.role||'')}" placeholder="بۆ نموونە: فرۆشیار" class="input"></div>
+            <div><label class="label">مۆچە ($)</label><input name="salary" type="number" step="0.01" min="0" value="${item?.salary??''}" placeholder="0" class="input ltr"></div>
+          </div>
+        ` : `
+          <div class="grid md-2">
+            <div><label class="label">📍 لۆکەیشن</label><input name="location" value="${esc(item?.location||'')}" placeholder="ناڤونیشان..." class="input"></div>
+            <div><label class="label">لینکا نەخشێ</label><input name="mapUrl" value="${esc(item?.mapUrl||'')}" placeholder="https://maps..." class="input ltr"></div>
+          </div>
+        `}
+        <div><label class="label">تێبینی</label><input name="notes" value="${esc(item?.notes||'')}" placeholder="تێبینی" class="input"></div>
+        <div><label class="label">📷 وێنە</label><input id="pepPhotoIn" type="file" accept="image/*" style="font-size:11px"></div>
+        <div class="flex gap-2" style="justify-content:flex-end"><button type="button" id="pepCancel" class="btn btn-sand">هەلوەشاندنەوە</button><button type="submit" class="btn btn-purple">${item?'گوهۆڕین ✓':'خەزنکرن ✓'}</button></div>
+      </form>
+    `);
+    document.getElementById('pepCancel').addEventListener('click',closeModal);
+    document.getElementById('pepPhotoIn').addEventListener('change',e=>compressImage(e.target.files[0],b=>{photo=b;}));
+    document.getElementById('pepForm').addEventListener('submit',e=>{
+      e.preventDefault(); const fd=new FormData(e.target);
+      const rec = {
+        id: item ? item.id : uid(),
+        name: fd.get('name').trim(),
+        phone: (fd.get('phone')||'').trim(),
+        photo,
+        notes: (fd.get('notes')||'').trim()
+      };
+      if(isEmp){
+        rec.role = (fd.get('role')||'').trim();
+        rec.salary = Math.max(0, Number(fd.get('salary'))||0);
+      } else {
+        rec.location = (fd.get('location')||'').trim();
+        rec.mapUrl = (fd.get('mapUrl')||'').trim();
+      }
+      if(item){ const idx=DB[col].findIndex(x=>x.id===item.id); if(idx!==-1) DB[col][idx]=rec; }
+      else { DB[col].unshift(rec); }
+      saveDB(col); closeModal(); render(); toast(item?'زانیاری هاتنە گوهۆڕین ✓':'هاتە خەزنکرن ✓');
+    });
+  }
+
+  /* ==================== 10. REPORTS (UPGRADE #4: NET PROFIT KPI & 4TH SVG BAR) ==================== */
+  function renderReports(el){
+    const f=calcStats(), profitAbs=Math.abs(f.profit), maxB=Math.max(10,f.rev,f.pur,f.exp,profitAbs), sh=DB.settings?.shop||{}, st=UI.reports;
+    const pCol = f.profit >= 0 ? '#556B47' : '#B5423B';
+    const hRev = Math.max(4, Math.round(f.rev/maxB*92));
+    const hPur = Math.max(4, Math.round(f.pur/maxB*92));
+    const hExp = Math.max(4, Math.round(f.exp/maxB*92));
+    const hPro = Math.max(4, Math.round(profitAbs/maxB*92));
+    el.innerHTML=`
+      <div id="printArea" class="grid" style="gap:13px">
+        <div class="flex justify-between items-center"><h3 style="font-size:14.5px;font-weight:900">📊 ڕاپۆرتا دارایی - ${esc(sh.name||'دکانا تایرا')}</h3><button id="printRepBtn" class="btn btn-sm btn-soft-amber no-print">🖨️ چاپکرن</button></div>
+        <div class="grid g-4">
+          <div class="kpi" style="border-right-color:var(--olive)"><div class="kpi-lbl">فرۆتن</div><div class="kpi-val ltr" style="color:var(--olive)">${fmtUSD(f.rev)}</div></div>
+          <div class="kpi" style="border-right-color:var(--blue)"><div class="kpi-lbl">کڕین</div><div class="kpi-val ltr" style="color:var(--blue)">${fmtUSD(f.pur)}</div></div>
+          <div class="kpi" style="border-right-color:var(--teal)"><div class="kpi-lbl">خەرجی</div><div class="kpi-val ltr" style="color:var(--teal)">${fmtUSD(f.exp)}</div></div>
+          <div class="kpi" style="border-right-color:${pCol}"><div class="kpi-lbl">💰 قازانجی سافی</div><div class="kpi-val ltr" style="color:${pCol}">${fmtUSD(f.profit)}</div><div class="kpi-sub">فرۆتن - کڕین - خەرجی</div></div>
+        </div>
+        <div class="grid g-3">
+          <div class="kpi" style="border-right-color:var(--olive)"><div class="kpi-lbl">قەرزێن مە</div><div class="kpi-val ltr" style="color:var(--olive)">${fmtUSD(f.recRem)}</div></div>
+          <div class="kpi" style="border-right-color:#B45309"><div class="kpi-lbl">ساحا بتون</div><div class="kpi-val ltr" style="color:#B45309">${fmtUSD(f.conRem)}</div></div>
+          <div class="kpi" style="border-right-color:var(--red)"><div class="kpi-lbl">شەریکات</div><div class="kpi-val ltr" style="color:var(--red)">${fmtUSD(f.payRem)}</div></div>
+        </div>
+        <div class="card p-4 no-print grid" style="gap:9px">
+          <div style="font-size:13px;font-weight:900;color:var(--blue)">🛞 شیکردنەوەی تایران</div>
+          <div class="flex flex-wrap items-center gap-2">${searchInputHTML('repQ','repClr',st.q,'🔍 گەڕان ب براند، قیاس، DOT...')}</div>
+          <div class="grid md-3 lg-3" style="gap:6px">
+            <select id="repBrand" class="input"><option value="all">هەمی براند</option>${BRANDS.map(c=>`<option value="${c}" ${st.brand===c?'selected':''}>${c}</option>`).join('')}</select>
+            <select id="repSize" class="input"><option value="all">هەمی قیاس</option>${SIZES.map(c=>`<option value="${c}" ${st.size===c?'selected':''}>${c}</option>`).join('')}</select>
+            <select id="repPly" class="input"><option value="all">هەمی قاط</option>${PLYS.map(c=>`<option value="${c}" ${st.ply===c?'selected':''}>${c} قاط</option>`).join('')}</select>
+            <select id="repOrig" class="input"><option value="all">هەمی وەلات</option>${ORIGINS.map(c=>`<option value="${c}" ${st.origin===c?'selected':''}>${c}</option>`).join('')}</select>
+            <select id="repTread" class="input"><option value="all">هەمی نەخش</option>${TREADS.map(c=>`<option value="${c}" ${st.tread===c?'selected':''}>${c}</option>`).join('')}</select>
+            <select id="repVeh" class="input"><option value="all">هەمی ئۆتۆمبێل</option>${VEHICLES.map(c=>`<option value="${c}" ${st.vehicle===c?'selected':''}>${c}</option>`).join('')}</select>
+          </div>
+          <div id="repTireBox" class="grid g-4"></div>
+        </div>
+        <div class="card p-4">
+          <div style="font-size:12px;font-weight:900;margin-bottom:6px;color:var(--brown)">هێلکاریا دارایی (USD)</div>
+          <svg viewBox="0 0 380 155" style="width:100%;height:175px">
+            <line x1="20" y1="125" x2="360" y2="125" stroke="#E6DDD0" stroke-width="2"/>
+            <!-- Rev -->
+            <text x="65" y="${118-hRev}" text-anchor="middle" font-size="10" font-weight="bold" fill="#556B47">${fmtUSD(f.rev)}</text>
+            <rect x="42" y="${125-hRev}" width="46" height="${hRev}" rx="7" fill="#556B47"/>
+            <text x="65" y="144" text-anchor="middle" font-size="11" font-weight="bold" fill="#2C1E14">فرۆتن</text>
+            <!-- Pur -->
+            <text x="148" y="${118-hPur}" text-anchor="middle" font-size="10" font-weight="bold" fill="#3B6E8C">${fmtUSD(f.pur)}</text>
+            <rect x="125" y="${125-hPur}" width="46" height="${hPur}" rx="7" fill="#3B6E8C"/>
+            <text x="148" y="144" text-anchor="middle" font-size="11" font-weight="bold" fill="#2C1E14">کڕین</text>
+            <!-- Exp -->
+            <text x="231" y="${118-hExp}" text-anchor="middle" font-size="10" font-weight="bold" fill="#2A7B76">${fmtUSD(f.exp)}</text>
+            <rect x="208" y="${125-hExp}" width="46" height="${hExp}" rx="7" fill="#2A7B76"/>
+            <text x="231" y="144" text-anchor="middle" font-size="11" font-weight="bold" fill="#2C1E14">خەرجی</text>
+            <!-- Net Profit -->
+            <text x="314" y="${118-hPro}" text-anchor="middle" font-size="10" font-weight="bold" fill="${pCol}">${fmtUSD(f.profit)}</text>
+            <rect x="291" y="${125-hPro}" width="46" height="${hPro}" rx="7" fill="${pCol}"/>
+            <text x="314" y="144" text-anchor="middle" font-size="11" font-weight="bold" fill="#2C1E14">قازانج</text>
+          </svg>
+        </div>
+      </div>
+    `;
+    document.getElementById('printRepBtn').addEventListener('click',()=>window.print());
+    document.getElementById('repQ').addEventListener('input',e=>{ UI.reports.q=e.target.value; renderRepTireStats(); });
+    bindClearBtn('repQ','repClr',()=>{ UI.reports.q=''; renderRepTireStats(); });
+    ['repBrand:brand','repSize:size','repPly:ply','repOrig:origin','repTread:tread','repVeh:vehicle'].forEach(p=>{ const [id,k]=p.split(':'); document.getElementById(id).addEventListener('change',e=>{ UI.reports[k]=e.target.value; renderRepTireStats(); }); });
+    renderRepTireStats();
+  }
+  function renderRepTireStats(){
+    const box=document.getElementById('repTireBox'); if(!box) return;
+    const st=UI.reports;
+    const matchF = x => (st.brand==='all'||x.brand===st.brand)&&(st.size==='all'||x.size===st.size)&&(st.ply==='all'||String(x.ply)===st.ply)&&(st.origin==='all'||x.origin===st.origin)&&(st.tread==='all'||x.tread===st.tread)&&(st.vehicle==='all'||x.vehicle===st.vehicle)&&tireMatches(x,st.q);
+    const inv=DB.tires.filter(matchF), stockPcs=inv.reduce((s,t)=>s+(Number(t.qty)||0),0), stockVal=inv.reduce((s,t)=>s+(Number(t.qty)||0)*(Number(t.buyPrice)||0),0);
+    let soldRev=0, buyCost=0;
+    DB.transactions.forEach(tx=>(tx.items||[]).filter(matchF).forEach(i=>{ if(tx.type==='sale') soldRev+=(Number(i.subtotal)||0); else buyCost+=(Number(i.subtotal)||0); }));
+    box.innerHTML=`
+      <div class="p-3" style="background:var(--sand);border-radius:10px"><div style="font-size:10px;color:var(--muted)">کۆگەهـ</div><div style="font-size:12.5px;font-weight:900">${fmtQty(stockPcs)}</div></div>
+      <div class="p-3" style="background:#EBF1E7;border-radius:10px"><div style="font-size:10px;color:var(--muted)">بهایێ کۆگەهێ</div><div class="ltr" style="font-size:13px;font-weight:900;color:var(--olive)">${fmtUSD(stockVal)}</div></div>
+      <div class="p-3" style="background:#E9F0F4;border-radius:10px"><div style="font-size:10px;color:var(--muted)">فرۆتن</div><div class="ltr" style="font-size:13px;font-weight:900;color:var(--blue)">${fmtUSD(soldRev)}</div></div>
+      <div class="p-3" style="background:#FCECEB;border-radius:10px"><div style="font-size:10px;color:var(--muted)">کڕین</div><div class="ltr" style="font-size:13px;font-weight:900;color:var(--red)">${fmtUSD(buyCost)}</div></div>
+    `;
+  }
+
+  /* ==================== 11. TRASH (NEVER LOSES INPUT FOCUS) ==================== */
+  function renderTrash(el){
+    const st=UI.trash;
+    el.innerHTML=`
+      <div class="card p-3 flex flex-wrap items-center gap-2">
+        ${searchInputHTML('trQ','trClr',st.q,'🔍 گەڕان د سەلکا ژێبرنێ دا...')}
+        <span id="trCnt" class="cnt-pill"></span>
+      </div>
+      <div id="trBox" class="grid" style="gap:8px"></div>
+    `;
+    document.getElementById('trQ').addEventListener('input', e => { UI.trash.q=e.target.value; renderTrashList(); });
+    bindClearBtn('trQ','trClr', () => { UI.trash.q=''; renderTrashList(); });
+    renderTrashList();
+  }
+  function renderTrashList(){
+    const box=document.getElementById('trBox'), cnt=document.getElementById('trCnt'); if(!box) return;
+    const list=DB.trash.filter(t=>trashMatches(t,UI.trash.q));
+    if(cnt) cnt.textContent = list.length + ' ئەنجام ژ ' + DB.trash.length;
+    box.innerHTML=list.length===0?'<div class="card p-5" style="text-align:center;color:var(--muted)">سەلکا ژێبرنێ یا ڤالایە یان ئەنجام نینن ✓</div>':list.map(t=>`
+      <div class="card p-3 flex justify-between items-center gap-2">
+        <div>
+          <strong>${esc(t.label)}</strong>
+          ${t.reversed?'<span class="tag tag-amber">کۆگەهـ/قەرز هاتیە زڤڕاندن</span>':''}
+          <div style="font-size:10px;color:var(--muted)">${esc(SEC_MAP[t.from]?.label||t.from)} • ${esc(t.at)}</div>
+        </div>
+        <div class="flex gap-2"><button class="btn btn-sm btn-olive" data-res-tr="${t.tid}">♻️ گەڕاندنەوە</button><button class="btn btn-sm btn-soft-red" data-del-tr="${t.tid}">❌</button></div>
+      </div>
+    `).join('');
+  }
+
+  /* ==================== 12. BACKUP & SHOP INFO (UPGRADE #1: SNAPS UI) ==================== */
+  function renderBackup(el){
+    const s=DB.settings.security||{}, sh=DB.settings.shop||{};
+    const snapEntries = [];
+    Object.keys(SNAPS).forEach(sec => {
+      if(Array.isArray(SNAPS[sec])){
+        SNAPS[sec].forEach(sn => snapEntries.push({ sec, sn }));
+      }
+    });
+    snapEntries.sort((a,b)=>String(b.sn.at||'').localeCompare(String(a.sn.at||'')));
+
+    el.innerHTML=`
+      <div class="card p-4" style="border-right:4px solid var(--brown)">
+        <div class="flex justify-between items-center mb-2"><h3 style="font-size:14px;font-weight:900">🏪 زانیاریێن دوکانێ</h3><button id="clearDemoBtn" class="btn btn-sm btn-soft-red">🧹 پاکژکرنا داتایان</button></div>
+        <form id="shopForm" class="grid md-3" style="gap:8px"><div><label class="label">ناڤێ دوکانێ *</label><input name="name" required value="${esc(sh.name||'')}" class="input"></div><div><label class="label">مۆبایل</label><input name="phone" value="${esc(sh.phone||'')}" class="input ltr"></div><div><label class="label">ناڤونیشان</label><input name="address" value="${esc(sh.address||'')}" class="input"></div><div style="grid-column:1/-1;display:flex;justify-content:flex-end"><button type="submit" class="btn btn-brown">خەزنکرن ✓</button></div></form>
+      </div>
+      <div class="grid md-2">
+        <div class="card p-4 grid" style="gap:9px"><h3 style="font-size:13.5px;font-weight:900">💾 باکئەپ (JSON)</h3><button id="expJsonBtn" class="btn btn-brown" style="justify-self:start">↓ دابەزاندنا باکئەپێ</button><input id="impJsonIn" type="file" accept=".json" style="font-size:11.5px"></div>
+        <div class="card p-4"><h3 style="font-size:13.5px;font-weight:900;margin-bottom:6px">🔐 قفلێ سێکیوریتی</h3><form id="secForm" class="grid" style="gap:8px"><input name="email" type="email" required value="${esc(s.email||'')}" placeholder="ئیمێل" class="input ltr"><input name="phone" required value="${esc(s.phone||'')}" placeholder="مۆبایل" class="input ltr"><input name="pass" type="password" placeholder="پاسۆرد" class="input ltr"><label style="font-size:12px;font-weight:800"><input name="enabled" type="checkbox" ${s.enabled?'checked':''}> چالاککرنا قفلێ</label><button type="submit" class="btn btn-brown" style="justify-self:end">خەزنکرن ✓</button></form></div>
+      </div>
+
+      <div class="card p-4" style="border-right:4px solid var(--blue)">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+          <div>
+            <h3 style="font-size:14px;font-weight:900">⏪ خالێن گەڕاندنەوێ (Snapshots - ${snapEntries.length})</h3>
+            <p style="font-size:10.5px;color:var(--muted);margin-top:2px">سیستەم ب ئۆتۆماتیکی دویماهی ١٠ گوهۆڕینێن هەر بەشەکی خەزن دکەت</p>
+          </div>
+          ${snapEntries.length?`<button id="clearSnapsBtn" class="btn btn-sm btn-soft-red">🧹 پاکژکرنا هەمیان</button>`:''}
+        </div>
+        ${snapEntries.length===0 ? `
+          <div style="text-align:center;padding:18px;background:var(--bg);border-radius:10px;border:1px dashed var(--border);font-size:11.5px;color:var(--muted)">
+            هێشتا چ خالێن گەڕاندنەوێ نەهاتینە تۆمارکرن. پشتی دەستکاری یان زێدەکرنا هەر داتایەکێ، دێ ل ڤێرێ دیار بن.
+          </div>
+        ` : `
+          <div class="grid md-2" style="gap:8px">
+            ${snapEntries.map(({sec, sn}) => `
+              <div class="p-3 flex justify-between items-center gap-2" style="background:var(--bg);border:1px solid var(--border);border-radius:10px">
+                <div style="min-width:0">
+                  <div style="font-size:12px;font-weight:900">${esc(sn.label || SEC_MAP[sec]?.label || sec)}</div>
+                  <div style="font-size:10px;color:var(--muted);margin-top:2px"><span class="ltr">${esc(sn.at)}</span> • ${sn.count} تۆمار</div>
+                </div>
+                <button class="btn btn-sm btn-olive" data-res-snap="${esc(sec)}:${esc(sn.id)}">♻️ گەڕاندنەوە</button>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    `;
+    document.getElementById('shopForm').addEventListener('submit',e=>{ e.preventDefault(); const fd=new FormData(e.target); DB.settings.shop={name:fd.get('name').trim(),phone:fd.get('phone').trim(),address:fd.get('address').trim()}; saveDB(); render(); toast('زانیاریێن دوکانێ هاتنە خەزنکرن ✓'); });
+    document.getElementById('clearDemoBtn').addEventListener('click',()=>askConfirm('پاکژکرن','هەمی داتایێن نموونە ژێببەی؟',()=>{ DB={settings:DB.settings,tires:[],customers:[],suppliers:[],employees:[],receivables:[],concrete:[],payables:[],transactions:[],expenses:[],trash:[],invSeq:1001}; saveDB(); render(); toast('پاکژ بوو ✓'); }));
+    document.getElementById('clearSnapsBtn')?.addEventListener('click',()=>askConfirm('پاکژکرنا خالێن گەڕاندنەوێ','دڵنیایت تە دڤێت هەمی خالێن گەڕاندنەوێ (Snapshots) ژێببەی؟',()=>{ SNAPS={}; safeSet(SNAP_KEY, JSON.stringify(SNAPS)); render(); toast('خالێن گەڕاندنەوێ هاتنە پاکژکرن ✓'); }));
+    document.getElementById('expJsonBtn').addEventListener('click',()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'})); a.download='tire-backup-'+todayISO()+'.json'; a.click(); });
+    document.getElementById('impJsonIn').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ try{ DB=mergeWithSeed(JSON.parse(ev.target.result)); saveDB(); render(); toast('هاتە گەڕاندنەوە ✓'); }catch(err){ toast('فایل یا شاشە','error'); } }; r.readAsText(f); });
+    document.getElementById('secForm').addEventListener('submit', async e=>{ e.preventDefault(); const fd=new FormData(e.target); const pass=fd.get('pass'); const passHash=pass?await hashPass(pass):(s.passHash||''); DB.settings.security={enabled:!!fd.get('enabled'),email:fd.get('email').trim().toLowerCase(),phone:fd.get('phone').trim(),passHash}; saveDB(); toast('سێکیوریتی هاتە خەزنکرن ✓'); });
+  }
+
+  /* ==================== GLOBAL EVENT DELEGATION ==================== */
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const up = t.closest('[data-upload-avatar]');
+    if(up){ e.stopPropagation(); quickPhotoTarget=up.dataset.uploadAvatar; const inp=document.getElementById('quickPhotoInput'); inp.value=''; inp.click(); return; }
+    const gt = t.closest('[data-gs-tire]'); if(gt){ UI.tires.q=gt.dataset.gsTire; closeModal(); go('tires'); return; }
+    const ge = t.closest('[data-gs-exp]'); if(ge){ UI.expenses.q=ge.dataset.gsExp; closeModal(); go('expenses'); return; }
+    const gp = t.closest('[data-gs-pep]'); if(gp){ const i=gp.dataset.gsPep.indexOf(':'); UI.people.tab=gp.dataset.gsPep.slice(0,i); UI.people.q=gp.dataset.gsPep.slice(i+1); closeModal(); go('people'); return; }
+    const gtr = t.closest('[data-gs-trash]'); if(gtr){ UI.trash.q=gtr.dataset.gsTrash; closeModal(); go('trash'); return; }
+    const goEl = t.closest('[data-go]'); if(goEl){ closeModal(); go(goEl.dataset.go); return; }
+    const zoom = t.closest('[data-zoom]'); if(zoom){ e.stopPropagation(); openLightbox(zoom.dataset.zoom); return; }
+    if(t.closest('[data-open-sale]')){ closeModal(); openInvoiceModal('sale'); return; }
+    if(t.closest('[data-open-buy]')){ closeModal(); openInvoiceModal('purchase'); return; }
+    const ptab = t.closest('[data-ptab]'); if(ptab){ UI.people.tab=ptab.dataset.ptab; render(); return; }
+    const dls = t.closest('[data-dl-status]'); if(dls){ UI.deadlines.status=dls.dataset.dlStatus; render(); return; }
+    const txtp = t.closest('[data-tx-type]'); if(txtp){ UI.transactions.type=txtp.dataset.txType; render(); return; }
+    const whSel = t.closest('[data-wh-sel]'); if(whSel && !t.closest('button')){ UI.warehouses.selected=whSel.dataset.whSel; render(); return; }
+    const eWh = t.closest('[data-edit-wh]'); if(eWh){ e.stopPropagation(); openWarehouseModal(eWh.dataset.editWh); return; }
+    const et = t.closest('[data-edit-tire]'); if(et){ openTireModal(et.dataset.editTire); return; }
+    const ee = t.closest('[data-edit-exp]'); if(ee){ openExpenseModal(ee.dataset.editExp); return; }
+    const ep = t.closest('[data-edit-pep]'); if(ep){ const [col,id]=ep.dataset.editPep.split(':'); openPersonModal(col,id); return; }
+    const gr = t.closest('[data-grace]'); if(gr){ const [sec,id]=gr.dataset.grace.split(':'); openGraceModal(sec,id); return; }
+    const py = t.closest('[data-pay]'); if(py){ const [sec,id]=py.dataset.pay.split(':'); closeModal(); openPayModal(sec,id); return; }
+    const ld = t.closest('[data-ledger]'); if(ld){ const [sec,id]=ld.dataset.ledger.split(':'); openLedgerModal(sec,id); return; }
+    const aa = t.closest('[data-add-acc]'); if(aa){ openAccountEditModal(aa.dataset.addAcc,null); return; }
+    const ea = t.closest('[data-edit-acc]'); if(ea){ const [sec,id]=ea.dataset.editAcc.split(':'); closeModal(); openAccountEditModal(sec,id); return; }
+    const ca = t.closest('[data-copy-acc]'); if(ca){ const [sec,id]=ca.dataset.copyAcc.split(':'); const a=DB[sec]?.find(x=>x.id===id); if(a) copyText(a.name+': '+fmtUSD(Math.max(0,(Number(a.total)||0)-(Number(a.paid)||0)))); return; }
+    const pt = t.closest('[data-print-tx]'); if(pt){ openPrintInvoice(pt.dataset.printTx); return; }
+    const dl = t.closest('[data-del]'); if(dl){ const [col,id]=dl.dataset.del.split(':'); const it=DB[col]?.find(x=>x.id===id); if(it) softDelete(col,id,it.name||it.brand||it.inv||it.title||'تۆمار'); return; }
+    const rsSnap = t.closest('[data-res-snap]');
+    if(rsSnap){
+      const [sec, sid] = rsSnap.dataset.resSnap.split(':');
+      const sn = (SNAPS[sec] || []).find(x => x.id === sid);
+      if(sn){
+        askConfirm('♻️ گەڕاندنەوەی داتایان', 'دڵنیایت تە دڤێت بەشێ "'+(sn.label||sec)+'" بزڤڕینی بو دەمێ ('+sn.at+')؟', () => {
+          DB[sec] = JSON.parse(JSON.stringify(sn.data));
+          saveDB(); render(); toast('داتایێن بەشێ '+(sn.label||sec)+' هاتنە گەڕاندنەوە ✓');
+        });
+      }
+      return;
+    }
+    const rs = t.closest('[data-res-tr]');
+    if(rs){
+      const idx=DB.trash.findIndex(x=>x.tid===rs.dataset.resTr);
+      if(idx!==-1){
+        const [entry]=DB.trash.splice(idx,1);
+        if(Array.isArray(DB[entry.from])) DB[entry.from].unshift(entry.item);
+        if(entry.from==='transactions' && entry.reversed){
+          applyTxEffects(entry.item, 1);
+          saveDB('tires');
+          if(entry.item.payMethod==='credit' && entry.targetSec) saveDB(entry.targetSec);
+        }
+        saveDB(); render(); toast('هاتە گەڕاندنەوە ✓');
+      }
+      return;
+    }
+    const dtr = t.closest('[data-del-tr]'); if(dtr){ DB.trash=DB.trash.filter(x=>x.tid!==dtr.dataset.delTr); saveDB(); renderTrashList(); return; }
+  });
+  document.addEventListener('change', e => {
+    const cs = e.target.closest('[data-cus-sel]');
+    if(cs){ const cus=document.getElementById(cs.dataset.cusSel+'_cus'); if(cus){ cus.classList.toggle('hidden',cs.value!=='__custom__'); if(cs.value==='__custom__') cus.focus(); } }
+  });
+
+  document.getElementById('quickPhotoInput').addEventListener('change', e => {
+    const f=e.target.files[0]; if(!f||!quickPhotoTarget) return; const [col,id]=quickPhotoTarget.split(':');
+    compressImage(f, b64 => { const it=DB[col]?.find(x=>x.id===id); if(!it) return; if(col==='receivables'||col==='concrete'||col==='payables') it.accountPhoto=b64; else it.photo=b64; saveDB(col); render(); toast('وێنە هاتە گوهۆڕین 📷✓'); });
+  });
+  document.getElementById('openDrawerBtn').addEventListener('click',()=>toggleDrawer(true));
+  document.getElementById('closeDrawerBtn').addEventListener('click',()=>toggleDrawer(false));
+  document.getElementById('backdrop').addEventListener('click',()=>toggleDrawer(false));
+  document.getElementById('copyPill').addEventListener('click',()=>{ DB.settings.autoCopy=!DB.settings.autoCopy; saveDB(); updateCopyPill(); });
+  document.getElementById('globalSearchBtn').addEventListener('click',openGlobalSearch);
+  document.getElementById('notifBtn').addEventListener('click',openNotifModal);
+  document.getElementById('modalCloseBtn').addEventListener('click',closeModal);
+  document.getElementById('modalWrap').addEventListener('click',e=>{ if(e.target.id==='modalWrap') closeModal(); });
+  document.getElementById('lightbox').addEventListener('click',closeLightbox);
+  document.getElementById('lightboxCloseBtn').addEventListener('click',closeLightbox);
+  document.getElementById('confirmCancel').addEventListener('click',closeConfirm);
+  document.getElementById('confirmOk').addEventListener('click',()=>{ const fn=confirmCb; closeConfirm(); if(fn) fn(); });
+  document.getElementById('unlockForm').addEventListener('submit', async e=>{
+    e.preventDefault(); const id=document.getElementById('unlockId').value.trim().toLowerCase(), pw=document.getElementById('unlockPass').value, s=DB.settings.security||{};
+    const h = await hashPass(pw);
+    if((id===s.email||id===s.phone)&&h===s.passHash){ document.getElementById('lockScreen').classList.add('hidden'); toast('ب خێر بێی 🔓'); }
+    else { const err=document.getElementById('unlockErr'); err.textContent='شاشە!'; err.classList.remove('hidden'); }
+  });
+
+  /* ==================== INSTANT NON-BLOCKING BOOT ==================== */
+  function boot(){
+    try{
+      loadStorage(); updateCopyPill();
+      const st = document.getElementById('saveTime'); if(st) st.textContent = nowHHMM();
+      go('dashboard');
+      setTimeout(checkAlertsInterval, 1500);
+      setInterval(checkAlertsInterval, 60000);
+      if(DB.settings?.security?.enabled && DB.settings?.security?.passHash) document.getElementById('lockScreen').classList.remove('hidden');
+    }catch(err){
+      const app = document.getElementById('app'); if(app) app.innerHTML='<div class="card p-5" style="color:var(--red);font-weight:800">'+esc(err.message)+'</div>';
+    }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+</body>
+</html>
