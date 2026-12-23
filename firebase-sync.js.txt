@@ -1,0 +1,140 @@
+(function(){
+  const CFG = {
+    apiKey: "AIzaSyB1_R2xtjvRu7Km2RJM-qn95vP_HUZ15N8",
+    authDomain: "dukan-tires.firebaseapp.com",
+    projectId: "dukan-tires",
+    storageBucket: "dukan-tires.firebasestorage.app",
+    messagingSenderId: "828282813486",
+    appId: "1:828282813486:web:a328c65efc72e33e0133bf"
+  };
+  const ALLOWED = "wajiihobaid@gmail.com";
+  const DOC = ["shops", "dukan-tires-main"];
+
+  function loadSdk(src){
+    return new Promise((res, rej) => {
+      if(document.querySelector('script[src="'+src+'"]')) return res();
+      const s = document.createElement("script");
+      s.src = src; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+
+  async function init(){
+    if(!window.firebase){
+      const base = "https://www.gstatic.com/firebasejs/10.14.1/";
+      await loadSdk(base + "firebase-app-compat.js");
+      await loadSdk(base + "firebase-auth-compat.js");
+      await loadSdk(base + "firebase-firestore-compat.js");
+    }
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(CFG);
+    const auth = firebase.auth(), db = firebase.firestore();
+    const ref = db.collection(DOC[0]).doc(DOC[1]);
+    let user = null, unsub = null, pushing = false;
+
+    const pill = document.getElementById("acctPill");
+    const setPill = () => {
+      if(!pill) return;
+      pill.textContent = user ? "☁️ ئۆنلاین ✓" : "☁️ ئەکاونت";
+      pill.style.background = user ? "#DCFCE7" : "#FBF2E3";
+      pill.style.color = user ? "#166534" : "#6B4423";
+    };
+
+    const readLocal = () => {
+      try { return JSON.parse(localStorage.getItem("dukan_tires_v12") || "null"); } catch(e){ return null; }
+    };
+
+    const openAuthModal = () => {
+      const wrap = document.getElementById("modalWrap");
+      const title = document.getElementById("modalTitle");
+      const body = document.getElementById("modalBody");
+      if(!wrap || !title || !body) return;
+      if(user){
+        title.textContent = "☁️ ئەکاونتا Firebase";
+        body.innerHTML = `<div style="display:grid;gap:10px">
+          <div style="padding:10px;border-radius:10px;background:#DCFCE7;color:#166534;font-weight:900">✓ ${user.email}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="fbPushBtn" class="btn btn-olive">↑ هناردنا داتایان</button>
+            <button id="fbOutBtn" class="btn btn-red">دەرکەتن</button>
+            <button id="fbBackupBtn" class="btn btn-sand">💾 باکئەپ و سێکیوریتی</button>
+          </div>
+        </div>`;
+        wrap.classList.remove("hidden");
+        document.getElementById("fbPushBtn").onclick = () => {
+          pushing = true;
+          ref.set({ db: readLocal(), updatedAt: Date.now() }, { merge:true }).finally(()=>pushing=false);
+        };
+        document.getElementById("fbOutBtn").onclick = () => auth.signOut().then(()=>wrap.classList.add("hidden"));
+        document.getElementById("fbBackupBtn").onclick = () => {
+          wrap.classList.add("hidden");
+          document.querySelector('[data-go="backup"]')?.click();
+        };
+        return;
+      }
+      title.textContent = "☁️ چوونا ژوورێ (dukan-tires)";
+      body.innerHTML = `<form id="fbForm" style="display:grid;gap:10px">
+        <input id="fbEmail" type="email" required value="${ALLOWED}" class="input ltr">
+        <input id="fbPass" type="password" required placeholder="پاسۆردێ Firebase" class="input ltr">
+        <div id="fbErr" class="tag tag-red hidden"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" id="fbBk2" class="btn btn-sand">💾 باکئەپ</button>
+          <button type="submit" class="btn btn-brown">🔓 چوونا ژوورێ</button>
+        </div>
+      </form>`;
+      wrap.classList.remove("hidden");
+      document.getElementById("fbBk2").onclick = () => {
+        wrap.classList.add("hidden");
+        document.querySelector('[data-go="backup"]')?.click();
+      };
+      document.getElementById("fbForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const em = document.getElementById("fbEmail").value.trim().toLowerCase();
+        const pw = document.getElementById("fbPass").value;
+        const err = document.getElementById("fbErr");
+        if(em !== ALLOWED){ err.textContent = "ئەڤ ئیمێلە ڕێپێدای نینە"; err.classList.remove("hidden"); return; }
+        try{
+          await auth.signInWithEmailAndPassword(em, pw);
+          wrap.classList.add("hidden");
+        }catch(ex){
+          err.textContent = ex.message || "چوونا ژوورێ سەرنەکەفت";
+          err.classList.remove("hidden");
+        }
+      };
+    };
+
+    if(pill) pill.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openAuthModal(); });
+
+    const origSet = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function(k, v){
+      origSet(k, v);
+      if(k === "dukan_tires_v12" && user && !pushing){
+        try{
+          const parsed = JSON.parse(v);
+          ref.set({ db: parsed, updatedAt: Date.now(), by: user.email }, { merge:true }).catch(()=>{});
+        }catch(e){}
+      }
+    };
+
+    auth.onAuthStateChanged(u => {
+      if(unsub){ unsub(); unsub = null; }
+      if(u && (u.email || "").toLowerCase() !== ALLOWED){ auth.signOut(); user = null; setPill(); return; }
+      user = u || null;
+      setPill();
+      if(user){
+        unsub = ref.onSnapshot(snap => {
+          if(!snap.exists) return;
+          const remoteDb = snap.data()?.db;
+          if(!remoteDb) return;
+          const cur = localStorage.getItem("dukan_tires_v12");
+          const next = JSON.stringify(remoteDb);
+          if(cur !== next){
+            origSet("dukan_tires_v12", next);
+            location.reload();
+          }
+        });
+      }
+    });
+  }
+
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
